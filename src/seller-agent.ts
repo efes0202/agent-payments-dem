@@ -172,10 +172,11 @@ function dealUrl(baseUrl: string, dealId: string): string {
   return `${baseUrl}/data/${dealId}`;
 }
 
-function buildAgentCard(baseUrl: string): AgentCard {
+function buildAgentCard(baseUrl: string, name?: string, description?: string): AgentCard {
   return {
-    name: "Belgische Bedrijfsdata-agent",
+    name: name ?? "Belgische Bedrijfsdata-agent",
     description:
+      description ??
       "Verkoopt fictieve Belgische bedrijfsdata per opvraging. Onderhandelt via A2A en incasseert via x402 (USDC op Base Sepolia, of een lokale mock-facilitator).",
     supportedInterfaces: [
       {
@@ -220,16 +221,24 @@ function buildAgentCard(baseUrl: string): AgentCard {
 
 export async function startSeller(opts: {
   port?: number;
+  baseUrl?: string;
   sellerAddress: Address;
   facilitator?: string;
+  name?: string;
+  description?: string;
+  createExecutor?: (deals: Map<string, Deal>, baseUrl: string) => AgentExecutor;
 }): Promise<SellerServer> {
   const port = opts.port ?? SELLER_PORT;
-  const baseUrl = sellerBaseUrl();
+  // Alleen een expliciete port/baseUrl wijzigt het adres; de originele demo blijft SELLER_URL volgen.
+  const baseUrl = opts.baseUrl ?? (opts.port != null ? `http://127.0.0.1:${opts.port}` : sellerBaseUrl());
   const facUrl = opts.facilitator ?? facilitatorUrl();
   const deals = new Map<string, Deal>();
 
-  const card = buildAgentCard(baseUrl);
-  const handler = new DefaultRequestHandler(card, new InMemoryTaskStore(), new SellerExecutor(deals, baseUrl));
+  const card = buildAgentCard(baseUrl, opts.name, opts.description);
+  const executor = opts.createExecutor
+    ? opts.createExecutor(deals, baseUrl)
+    : new SellerExecutor(deals, baseUrl);
+  const handler = new DefaultRequestHandler(card, new InMemoryTaskStore(), executor);
 
   const facilitatorClient = new HTTPFacilitatorClient({ url: facUrl });
   const resourceServer = new x402ResourceServer(facilitatorClient).register(NETWORK, new ExactEvmScheme());

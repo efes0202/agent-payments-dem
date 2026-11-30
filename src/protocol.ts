@@ -10,9 +10,21 @@ import { Role } from "@a2a-js/sdk";
 export type NegotiationMessage =
   | { type: "catalog" }
   | { type: "quote_request"; query: string }
-  | { type: "offer"; query: string; listPriceUsd: number; minPriceUsd: number; currency: "USDC"; network: string }
+  | {
+      type: "offer";
+      query: string;
+      listPriceUsd: number;
+      minPriceUsd?: number;
+      currency: "USDC";
+      network: string;
+      round?: number;
+      expiresAt?: string;
+    }
   | { type: "not_found"; query: string }
-  | { type: "counter"; query: string; offerPriceUsd: number }
+  | { type: "counter"; query: string; offerPriceUsd: number; note?: string }
+  | { type: "accept"; query: string; offerPriceUsd: number }
+  | { type: "walk_away"; query?: string; reason: string }
+  | { type: "inquire"; query?: string; text: string }
   | {
       type: "deal";
       query: string;
@@ -55,17 +67,37 @@ export function agentMessage(contextId: string, payload: NegotiationMessage, sum
   };
 }
 
-export function userMessage(payload: NegotiationMessage, contextId = ""): Message {
+export function userMessage(payload: NegotiationMessage, contextId = "", extraText?: string): Message {
+  const parts: Part[] = [dataPart(payload)];
+  if (extraText) parts.push(textPart(extraText));
+  parts.push(textPart(JSON.stringify(payload)));
   return {
     role: Role.ROLE_USER,
     messageId: randomUUID(),
-    parts: [dataPart(payload), textPart(JSON.stringify(payload))],
+    parts,
     taskId: "",
     contextId,
     extensions: [],
     metadata: {},
     referenceTaskIds: [],
   };
+}
+
+/** Alle leesbare tekst uit een bericht, inclusief JSON-data (voor lek-detectie). */
+export function extractSearchableText(message: Message | undefined): string {
+  if (!message) return "";
+  const chunks: string[] = [];
+  for (const part of message.parts ?? []) {
+    if (part.content?.$case === "text") chunks.push(part.content.value);
+    if (part.content?.$case === "data") {
+      try {
+        chunks.push(JSON.stringify(part.content.value));
+      } catch {
+        // negeren
+      }
+    }
+  }
+  return chunks.join("\n");
 }
 
 export function extractPayload(message: Message | undefined): NegotiationMessage | undefined {

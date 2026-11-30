@@ -11,7 +11,8 @@
     "start": "tsx src/run-demo.ts",
     "demo": "tsx src/run-demo.ts",
     "seller": "tsx src/seller-agent.ts",
-    "facilitator": "tsx src/mock-facilitator.ts"
+    "facilitator": "tsx src/mock-facilitator.ts",
+    "arena": "tsx src/arena/run-arena.ts"
   },
   "keywords": [
     "a2a",

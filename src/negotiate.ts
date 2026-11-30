@@ -9,7 +9,7 @@ import { usd } from "./config.js";
 export interface IncomingOffer {
   query: string;
   listPriceUsd: number;
-  minPriceUsd: number;
+  minPriceUsd?: number;
 }
 
 export interface NegotiationDecision {
@@ -31,13 +31,14 @@ export class RuleBasedNegotiator implements Negotiator {
   readonly name = "rule-based-60pct";
 
   decide(offer: IncomingOffer, policy: SpendingPolicy): NegotiationDecision {
+    const statedMin = offer.minPriceUsd ?? 0;
     const target = roundUsd(offer.listPriceUsd * 0.6);
-    const priced = roundUsd(Math.max(offer.minPriceUsd, Math.min(target, policy.maxPerRequest, policy.remaining)));
+    const priced = roundUsd(Math.max(statedMin, Math.min(target, policy.maxPerRequest, policy.remaining)));
 
-    if (priced < offer.minPriceUsd) {
+    if (priced < statedMin) {
       return {
         action: "reject",
-        reason: `Kan niet tot het minimum van de verkoper (${usd(offer.minPriceUsd)}) gaan binnen het beleid.`,
+        reason: `Kan niet tot het minimum van de verkoper (${usd(statedMin)}) gaan binnen het beleid.`,
       };
     }
 
