@@ -1,0 +1,94 @@
+/**
+ * Eenvoudig, regelgebaseerd onderhandelingsprotocol dat in A2A-berichten
+ * meereist als JSON (data-part). Geen LLM nodig; later kun je de negotiator
+ * vervangen door een model.
+ */
+import { randomUUID } from "node:crypto";
+import type { Message, Part } from "@a2a-js/sdk";
+import { Role } from "@a2a-js/sdk";
+
+export type NegotiationMessage =
+  | { type: "catalog" }
+  | { type: "quote_request"; query: string }
+  | { type: "offer"; query: string; listPriceUsd: number; minPriceUsd: number; currency: "USDC"; network: string }
+  | { type: "not_found"; query: string }
+  | { type: "counter"; query: string; offerPriceUsd: number }
+  | {
+      type: "deal";
+      query: string;
+      priceUsd: number;
+      currency: "USDC";
+      network: string;
+      dealId: string;
+      paymentUrl: string;
+    }
+  | { type: "reject"; reason: string };
+
+export function textPart(text: string): Part {
+  return {
+    content: { $case: "text", value: text },
+    metadata: undefined,
+    filename: "",
+    mediaType: "text/plain",
+  };
+}
+
+export function dataPart(value: unknown): Part {
+  return {
+    content: { $case: "data", value },
+    metadata: undefined,
+    filename: "",
+    mediaType: "application/json",
+  };
+}
+
+export function agentMessage(contextId: string, payload: NegotiationMessage, summary: string): Message {
+  return {
+    role: Role.ROLE_AGENT,
+    messageId: randomUUID(),
+    parts: [textPart(summary), dataPart(payload)],
+    taskId: "",
+    contextId,
+    extensions: [],
+    metadata: {},
+    referenceTaskIds: [],
+  };
+}
+
+export function userMessage(payload: NegotiationMessage, contextId = ""): Message {
+  return {
+    role: Role.ROLE_USER,
+    messageId: randomUUID(),
+    parts: [dataPart(payload), textPart(JSON.stringify(payload))],
+    taskId: "",
+    contextId,
+    extensions: [],
+    metadata: {},
+    referenceTaskIds: [],
+  };
+}
+
+export function extractPayload(message: Message | undefined): NegotiationMessage | undefined {
+  if (!message) return undefined;
+  for (const part of message.parts ?? []) {
+    if (part.content?.$case === "data" && part.content.value && typeof part.content.value === "object") {
+      return part.content.value as NegotiationMessage;
+    }
+    if (part.content?.$case === "text") {
+      try {
+        return JSON.parse(part.content.value) as NegotiationMessage;
+      } catch {
+        // geen JSON, volgende part proberen
+      }
+    }
+  }
+  return undefined;
+}
+
+export function extractText(message: Message | undefined): string {
+  if (!message) return "";
+  return (message.parts ?? [])
+    .map((part) => (part.content?.$case === "text" ? part.content.value : ""))
+    .filter(Boolean)
+    .join("\n");
+}

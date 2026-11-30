@@ -1,0 +1,168 @@
+# Agent Payments Demo
+
+Kleine, werkende demo om te leren hoe AI-agents elkaar **vinden**, **onderhandelen** en **per datavraag betalen**. Gebouwd voor iemand met een finance-achtergrond die nieuw is in deze space.
+
+Standaard draait alles **lokaal met een duidelijk gelabelde mock-facilitator**. Er gaat geen echt geld en geen testnet-geld heen. De echte Base Sepolia-route (test-USDC) staat onderaan beschreven.
+
+```bash
+npm install
+npm start
+```
+
+Je ziet dan: ontdekking via een A2A Agent Card, prijs-onderhandeling, een HTTP 402, een getekende x402-betaling, twee geslaagde lookups, en één weigering omdat het totaalplafond van de koper-agent is bereikt.
+
+## Wat zijn MCP, A2A en x402 — en hoe verschillen ze?
+
+Deze drie termen worden vaak in één adem genoemd, maar ze lossen **verschillende problemen** op. Ze zijn geen alternatieven voor elkaar.
+
+| | MCP | A2A | x402 |
+|---|---|---|---|
+| Volledige naam | Model Context Protocol | Agent-to-Agent Protocol | HTTP 402 Payment Protocol |
+| Van wie | Anthropic e.a., nu open | Google, nu Linux Foundation (A2A-project) | Coinbase / x402-ecosysteem |
+| Vraag die het beantwoordt | Hoe praat een agent met *tools en data*? | Hoe praten *twee agents* met elkaar? | Hoe betaalt een client (vaak een agent) voor een HTTP-resource? |
+| Typische relatie | Agent → kalender, database, browser, API | Koper-agent ↔ verkoper-agent | Browser of agent → betaalde API |
+| Ontdekking | Tool-lijst / server-capabilities | **Agent Card** op `/.well-known/agent-card.json` | 402-antwoord met betalingsvoorwaarden |
+| Vertrouwen | Meestal jij die een tool toestaat | Identiteit van de *andere* agent (handtekening, registry, beleid) | Handtekening van een wallet + een *facilitator* die settlet |
+| Geld? | Nee | Nee (alleen berichten en taken) | Ja: USDC e.d., hier op Base Sepolia of als mock |
+
+**MCP** is het stekkerdoos-protocol: jouw agent roept gereedschap aan (zoeken, een bestand lezen, een betalingstool starten). Het zegt niets over hoe twee autonome agents een deal sluiten.
+
+**A2A** is het gesprek tussen agents. Elke agent publiceert een *Agent Card*: naam, skills, welke transporten hij spreekt (JSON-RPC, REST, gRPC) en optioneel beveiliging. Een andere agent haalt die card op, stuurt een `sendMessage` (in deze demo via JSON-RPC) en krijgt een bericht of een *task* terug. Onderhandelen over een prijs hoort hier: het is gewoon gestructureerde berichtenuitwisseling.
+
+**x402** is de betaalknop op HTTP-niveau. Een request zonder betaling krijgt **402 Payment Required** plus voorwaarden (netwerk, asset, bedrag, ontvangstadres). De koper tekent een machtiging (bij USDC typisch EIP-3009, gasloos voor de koper), stuurt die mee in een header, en een **facilitator** verifieert en settlet on-chain. Daarna komt de resource mee, plus een ontvangstbewijs in `PAYMENT-RESPONSE`.
+
+In deze demo zitten A2A en x402 achter elkaar: eerst praten, dan betalen. MCP gebruik je niet in de flow, maar je zou de koper-agent later wél via MCP tools kunnen aansturen.
+
+## Hoe de flow loopt
+
+```mermaid
+sequenceDiagram
+    participant Koper as Koper-agent
+    participant Verkoper as Verkoper (A2A)
+    participant Data as Betaalde data-API
+    participant Fac as Facilitator (mock of testnet)
+
+    Koper->>Verkoper: GET /.well-known/agent-card.json
+    Verkoper-->>Koper: Agent Card (skills, JSON-RPC-URL)
+    Koper->>Verkoper: JSON-RPC sendMessage (catalogus / offerte)
+    Verkoper-->>Koper: aanbod $0.10 USDC (minimum $0.05)
+    Koper->>Koper: beleid: max $0.08 per vraag, max $0.15 totaal
+    Koper->>Verkoper: tegenbod $0.06
+    Verkoper-->>Koper: akkoord + deal-URL
+    Koper->>Data: GET /data/:dealId (zonder betaling)
+    Data-->>Koper: 402 + PAYMENT-REQUIRED
+    Koper->>Koper: teken EIP-3009-machtiging (USDC)
+    Koper->>Data: GET + PAYMENT-SIGNATURE (en X-PAYMENT)
+    Data->>Fac: POST /verify
+    Fac-->>Data: isValid
+    Data->>Fac: POST /settle
+    Fac-->>Data: transaction (mock-hash of on-chain tx)
+    Data-->>Koper: bedrijfsdata + PAYMENT-RESPONSE
+```
+
+De koper heeft twee remmen:
+
+1. **Per betaling** — ook ingebouwd in de officiële x402-client (`spendControls.maxAmountPerPayment`).
+2. **Totaalplafond** — dat zit níét in die client, en bouw je zelf. In de demo weigert de derde lookup omdat $0.12 + minstens $0.05 boven $0.15 zou uitkomen.
+
+Onderhandelen is expres **regelgebaseerd** (60% van de vraagprijs, binnen beleid en boven het minimum van de verkoper). Geen LLM-API-keys nodig. De interface `Negotiator` in `src/negotiate.ts` kun je later door een model laten invullen.
+
+De dataset is **fictief** ("Koffiehuis Antwerpen BV" enz.). Het is geen echte KBO-data.
+
+## Tech-stack
+
+- **Node.js 20+** en TypeScript
+- Officiële A2A JS SDK: `@a2a-js/sdk` (protocol v1.0)
+- Officiële x402-libraries: `@x402/core`, `@x402/evm`, `@x402/express`, `@x402/fetch` (protocol v2)
+- `viem` voor tesnet-wallets / EIP-3009-handtekeningen
+- Express voor de verkoper en de lokale mock-facilitator
+
+## Lokaal draaien (mock, standaard)
+
+Vereisten: Node.js 20 of hoger.
+
+```bash
+npm install
+npm start
+```
+
+Dat start in één commando:
+
+1. een **MOCK-facilitator** op `http://127.0.0.1:4020` (`/supported`, `/verify`, `/settle`);
+2. de **verkoper-agent** op `http://127.0.0.1:4100` (Agent Card, A2A JSON-RPC, betaalde `/data/:dealId`);
+3. de **koper-agent**, die de card ophaalt, onderhandelt, twee keer betaalt en één keer weigert.
+
+Je ziet in de logs duidelijk `[MOCK-facilitator]`. Die controleert niet of er echt USDC op een chain staat en schrijft geen echte transactie. De koper tekent wél een echte EIP-3009-machtiging met een wegwerp-sleutel, zodat de x402-client dezelfde code volgt als op testnet.
+
+Optioneel apart starten (twee terminals), als je zelf wilt experimenteren:
+
+```bash
+npm run facilitator
+npm run seller
+```
+
+Kopieer `.env.example` naar `.env` alleen als je instellingen wilt wijzigen. Voor de mock hoeft dat niet.
+
+## Echte testnet-route (Base Sepolia USDC)
+
+Dit is optioneel en vraagt **handmatige stappen**. Zet dit alleen aan als je test-USDC wilt zien bewegen.
+
+1. Maak twee wallets (bijv. met [Cast](https://book.getfoundry.sh/cast/) of een tesnet-account in je wallet-app). De koper heeft de **private key** nodig, de verkoper alleen het adres.
+2. Vraag **Base Sepolia USDC** aan voor het koper-adres. Gangbare faucets (ze veranderen vaak, en vragen meestal een login of een cooldown):
+   - Circle USDC faucet: [https://faucet.circle.com](https://faucet.circle.com)
+   - Soms ook de faucet in de Coinbase Developer Platform, als je daar een account hebt
+3. Zet in `.env`:
+
+```bash
+X402_MODE=testnet
+FACILITATOR_URL=https://x402.org/facilitator
+BUYER_PRIVATE_KEY=0x...
+SELLER_ADDRESS=0x...
+```
+
+4. `npm start`
+
+De officiële testnet-facilitator van x402.org werkt volgens de docs op Base Sepolia zonder extra API-keys. De **Coinbase CDP-facilitator** (`@coinbase/x402`) vereist wél `CDP_API_KEY_ID` en `CDP_API_KEY_SECRET` voor `/verify` en `/settle` — extra friction, daarom gebruiken we die hier niet als default.
+
+**Stop nooit private keys in git.** `.env` staat in `.gitignore`.
+
+USDC op Base Sepolia: `0x036CbD53842c5426634e7929541eC2318f3dCF7e`. Netwerk-id in x402 v2: `eip155:84532`.
+
+## Projectstructuur
+
+```
+src/config.ts             netwerk, prijzen, modus
+src/catalog.ts            fictieve Belgische bedrijfsdata
+src/policy.ts             max per vraag + max totaal (koper)
+src/negotiate.ts          regelgebaseerde onderhandelaar (pluggable)
+src/protocol.ts           A2A-berichten als JSON
+src/mock-facilitator.ts   lokale facilitator met dezelfde HTTP-API
+src/seller-agent.ts       Agent Card + JSON-RPC + x402-data-API
+src/buyer-agent.ts        ontdekken, onderhandelen, betalen
+src/wallets.ts            env-keys of wegwerp-sleutels (mock)
+src/run-demo.ts           start alles en draait de scenario's
+```
+
+## Frictiepunten
+
+Alles hieronder is geraakt tijdens het bouwen of zit inherent in de protocollen. Dit is het lijstje om later naast businesskansen te leggen.
+
+1. **Wallet vullen is een menselijke stap.** Voor echte testnet-USDC moet iemand een faucet gebruiken, vaak inloggen, soms wachten of tegen een limiet aanlopen. Daarom is de default een mock. Zonder die achterdeur start de demo niet "met één commando".
+2. **Sleutels en geheimen.** Een agent die kan betalen, heeft een private key of een custodial wallet. In mock-modus maken we een wegwerp-sleutel. In het echt moet die ergens veilig staan, met rotatie en logging — dat zit niet in A2A of x402.
+3. **Facilitator is een derde partij.** De verkoper vertrouwt `/verify` en `/settle` toe aan iemand anders (hier de mock, op testnet x402.org of Coinbase). Die partij ziet bedrag, adressen en het betaalbewijs. De CDP-facilitator vraagt bovendien API-keys. Wie is aansprakelijk als settle slaagt maar de data niet aankomt, of omgekeerd?
+4. **Identiteit van de andere agent is zwak.** De Agent Card in deze demo is **niet ondertekend**. Iedereen kan een card hosten en zich als de verkoper voordoen. De A2A-SDK kan cards wél met JWS tekenen, maar dan moet de koper al een vertrouwde sleutel of registry hebben. Er is geen wereldwijde open telefoongids; je moet het basis-URL kennen.
+5. **Geen refunds of disputes.** x402 settlet en is klaar. Er is geen protocol voor terugbetaling, chargeback of "de data was fout". Op een blockchain is dat extra pijnlijk.
+6. **Limieten zitten vooral bij de koper.** De officiële x402-client heeft een max *per betaling*, geen cumulatief plafond. Dat bouwden we zelf. Beide checks leven in de client: een andere binary, een bug of een gekaapte key negeert ze. Er is geen bank-achtige policy-engine die de transactie tegenhoudt.
+7. **Header-namen zijn veranderd.** Oudere teksten (en veel uitleg) spreken over `X-PAYMENT` en `X-PAYMENT-RESPONSE`. In x402 **v2** heten ze `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE` en `PAYMENT-RESPONSE`. De client stuurt ter compatibiliteit ook `X-PAYMENT` mee, maar de server leest in deze SDK-versie alleen `PAYMENT-SIGNATURE`. Door oude docs loop je hier makkelijk vast.
+8. **SDK's en voorbeelden lopen achter op elkaar.** A2A v1.0 gebruikt `supportedInterfaces` en protobuf-achtige message-parts (`content: { $case: "text", value }`), niet meer het v0.3-veld `url` / `kind: "message"` dat je in veel tutorials ziet. x402 ging naar v2 (CAIP-2 netwerken zoals `eip155:84532`). Types zijn streng en verbos. Reken op tijd om de *huidige* docs te volgen, niet de eerste blogpost.
+9. **Bedragen komen als atomaire eenheden terug.** USDC heeft 6 decimalen, dus $0.06 verschijnt als `60000`. Makkelijk verkeerd te lezen in logs of audits.
+10. **De mock verifieert de handtekening niet cryptografisch.** We tekenen wél met de echte x402/viem-client, maar de lokale facilitator zegt "oké" zodra er een payload is. Dat is bewust, en een reden om testnet te gebruiken voordat je iets serieus maakt.
+11. **GDPR / AVG.** Zelfs bij fictieve bedrijfsdata: query-logs, wallet-adressen en facilitator-logs zijn persoons- of bedrijfsgegevens. Een Amerikaanse facilitator betekent mogelijk doorgifte buiten de EER. On-chain settlement is moeilijk te wissen (recht op vergetelheid). Wie is verwerkingsverantwoordelijke: de mens, de agent-bouwer, of de verkoper?
+12. **AI Act.** Een agent die zelf betaalt, neemt een beslissing met financieel gevolg. Er is een audit-spoor in deze demo (beleid + ledger), maar geen wettelijk "mens moet goedkeuren"-mechanisme, geen risicoclassificatie, geen duidelijke exploitant.
+13. **MiCA.** USDC is een crypto-asset. Diensten rond overdracht of bewaring in de EU kunnen vergunningplichtig zijn. Een "kleine API die USDC aanneemt van agents" is waarschijnlijk niet alleen een tech-project. Deze demo blijft bij mock of testnet.
+14. **Ontdekking schaalt niet vanzelf.** De card hangt op een well-known pad, maar je moet het host al kennen. Een marktplaats, registry of "bazaar" is een extra laag (Google Agent Registry, x402 Bazaar) met opnieuw identiteit en vertrouwen.
+15. **Verificatie van de data ontbreekt.** Na betaling krijg je JSON. Niets bewijst dat het record klopt, vers is, of dat je niet twee keer voor hetzelfde betaalt (behalve onze eigen deal-id).
+
+## Licentie
+
+MIT. Alleen bedoeld als lesmateriaal, niet als product of betaalinfrastructuur.

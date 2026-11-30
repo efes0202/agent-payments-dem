@@ -1,0 +1,40 @@
+{
+  "name": "agent-payments-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Educatieve demo: twee agents onderhandelen via A2A en betalen per datavraag met x402 (testgeld / lokale mock).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/run-demo.ts",
+    "demo": "tsx src/run-demo.ts",
+    "seller": "tsx src/seller-agent.ts",
+    "facilitator": "tsx src/mock-facilitator.ts"
+  },
+  "keywords": [
+    "a2a",
+    "x402",
+    "mcp",
+    "agents",
+    "payments"
+  ],
+  "author": "Efes",
+  "license": "MIT",
+  "dependencies": {
+    "@a2a-js/sdk": "^1.3.0",
+    "@x402/core": "^2.32.0",
+    "@x402/evm": "^2.32.0",
+    "@x402/express": "^2.32.0",
+    "@x402/fetch": "^2.32.0",
+    "express": "^5.1.0",
+    "viem": "^2.41.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
