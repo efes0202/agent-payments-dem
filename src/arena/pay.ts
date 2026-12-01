@@ -10,10 +10,13 @@ export async function payDeal(opts: {
   account: PrivateKeyAccount;
   url: string;
   maxPerRequestUsd: number;
+  /** Optioneel hoger plafond voor een pakket (stukprijs × volume), al getoetst door de harde limiet. */
+  maxPaymentUsd?: number;
 }): Promise<{ ok: true; body: unknown } | { ok: false; reason: string }> {
+  const cap = opts.maxPaymentUsd ?? opts.maxPerRequestUsd;
   const payClient = new x402Client()
     .register(NETWORK, new ExactEvmScheme(opts.account))
-    .setSpendControls({ maxAmountPerPayment: usd(opts.maxPerRequestUsd) });
+    .setSpendControls({ maxAmountPerPayment: usd(cap) });
   const fetchWithPayment = wrapFetchWithPayment(fetch, payClient);
   const httpClient = new x402HTTPClient(payClient);
   try {

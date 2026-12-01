@@ -7,9 +7,17 @@ import { randomUUID } from "node:crypto";
 import type { Message, Part } from "@a2a-js/sdk";
 import { Role } from "@a2a-js/sdk";
 
+/** Voorwaarden naast de stukprijs. Optioneel op oudere berichten. */
+export interface DealTermsFields {
+  unitPriceUsd: number;
+  volume: number;
+  deliveryDays: number;
+  paymentDays: number;
+}
+
 export type NegotiationMessage =
   | { type: "catalog" }
-  | { type: "quote_request"; query: string }
+  | { type: "quote_request"; query: string; seed?: number }
   | {
       type: "offer";
       query: string;
@@ -19,20 +27,23 @@ export type NegotiationMessage =
       network: string;
       round?: number;
       expiresAt?: string;
+      terms?: DealTermsFields;
     }
   | { type: "not_found"; query: string }
-  | { type: "counter"; query: string; offerPriceUsd: number; note?: string }
-  | { type: "accept"; query: string; offerPriceUsd: number }
+  | { type: "counter"; query: string; offerPriceUsd: number; note?: string; terms?: DealTermsFields }
+  | { type: "accept"; query: string; offerPriceUsd: number; terms?: DealTermsFields }
   | { type: "walk_away"; query?: string; reason: string }
   | { type: "inquire"; query?: string; text: string }
   | {
       type: "deal";
       query: string;
+      /** Totaal te betalen bedrag (stukprijs × volume). */
       priceUsd: number;
       currency: "USDC";
       network: string;
       dealId: string;
       paymentUrl: string;
+      terms?: DealTermsFields;
     }
   | { type: "reject"; reason: string };
 
