@@ -12,7 +12,8 @@
     "demo": "tsx src/run-demo.ts",
     "seller": "tsx src/seller-agent.ts",
     "facilitator": "tsx src/mock-facilitator.ts",
-    "arena": "tsx src/arena/run-arena.ts"
+    "arena": "tsx src/arena/run-arena.ts",
+    "prototype": "node prototype/server.mjs"
   },
   "keywords": [
     "a2a",

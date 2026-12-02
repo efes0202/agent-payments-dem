@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0f5f57">
+  <title>Vertrouwenslaag · 2 ton eikenhout (prototype)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="desk">
+    <h1>Use case: 2 ton eikenhout</h1>
+    <p>Zo doen een aannemer en een houthandel zaken via hun agents, met de vertrouwenslaag ernaast — niet ertussen. Alle bedrijven zijn fictief. Arena-scores zijn echte testdata; de rest is voorbeeld.</p>
+    <div class="flow">
+      <div class="flow-step"><b><span class="num">1</span> Opdracht</b>Aannemer in Mechelen geeft zijn inkoop-agent de opdracht: 2 ton eikenhout, binnen 3 weken, max. €4.800.</div>
+      <div class="flow-step"><b><span class="num">2</span> Zoeken</b>De agent vraagt het register van de vertrouwenslaag naar geverifieerde Belgische houthandels.</div>
+      <div class="flow-step"><b><span class="num">3</span> Filteren</b>Eén verkoper valt af: visitekaartje niet ondertekend, KBO-adres klopt niet met domein.</div>
+      <div class="flow-step"><b><span class="num">4</span> Onderhandelen</b>A2A-gesprek in een vaste dealtaal, met een “wat als”-voorstel over volume en direct betalen.</div>
+      <div class="flow-step"><b><span class="num">5</span> Goedkeuren</b>Melding op de gsm met beste deal, score en besparing. Eén tik om goed te keuren.</div>
+      <div class="flow-step"><b><span class="num">6</span> Betalen en bewijzen</b>Eerst betaling via x402. Daarna tekenen beide partijen het dealbewijs.</div>
+      <div class="flow-step"><b><span class="num">7</span> Relatie</b>Het verkopersdashboard toont de score, waarom deals verloren gingen, en welke agents keken.</div>
+    </div>
+    <p class="legend">
+      <span class="tag tag-teal">A2A · praten en onderhandelen</span>
+      <span class="tag tag-teal">x402 · betaling</span>
+      <span class="tag tag-mint">Vertrouwenslaag · identiteit, reputatie, dealbewijs — ernaast, niet ertussen</span>
+      <span class="tag tag-gold">Voorbeelddata · fictieve bedrijven</span>
+    </p>
+  </aside>
+
+  <div class="app" id="app">
+
+    <!-- 1 Opdracht -->
+    <section class="screen is-on" data-screen="opdracht" aria-label="Opdracht">
+      <header class="topbar">
+        <div class="avatar" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 7h15l-1.5 8.5H8L6 7zm0 0-1-3H2"/><circle cx="9" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="who">
+          <strong>Inkoop-agent</strong>
+          <span><i class="dot"></i> Online · Aannemer Mechelen</span>
+        </div>
+        <span class="tag tag-gold">Voorbeeld</span>
+      </header>
+
+      <div class="thread">
+        <div class="bubble me">Zoek 2 ton eikenhout, levering binnen drie weken, maximaal €4.800.</div>
+        <div class="bubble bot">Begrepen. Ik zoek geverifieerde Belgische houthandels via de vertrouwenslaag en onderhandel met de beste drie. Klopt dit?</div>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <strong class="h2">Opdracht</strong>
+          <span class="tag tag-concept">Concept</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span class="k">Product</span><span class="v">Eikenhout, gezaagd</span></div>
+          <div class="row"><span class="k">Hoeveelheid</span><span class="v">2 ton</span></div>
+          <div class="row"><span class="k">Kwaliteitsklasse</span><span class="v">A (eerste keuze)</span></div>
+          <div class="row"><span class="k">Droogtegraad</span><span class="v">KD 10–12 %</span></div>
+          <div class="row"><span class="k">Certificaat</span><span class="v">FSC Mix Credit</span></div>
+          <div class="row"><span class="k">Herkomstbewijs</span><span class="v">EUDR-verklaring aanwezig</span></div>
+          <div class="row"><span class="k">Levering</span><span class="v">Binnen 3 weken · Mechelen</span></div>
+          <div class="row"><span class="k">Maximumbudget</span><span class="v">€ 4.800 excl. btw</span></div>
+        </div>
+        <div class="toggle-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f5f57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div class="txt">
+            <strong>Alleen KBO-geverifieerde verkopers</strong>
+            <span class="tiny">Je agent vraagt de vertrouwenslaag eerst wie echt is.</span>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Alleen KBO-geverifieerde verkopers" data-action="toggle-kbo"></button>
+        </div>
+      </article>
+
+      <aside class="arena-note">
+        <span class="tag real-tag">Echte arena-cijfers</span>
+        <strong> Deze inkoop-agent volgt de regelgebaseerde koper uit de testhallen.</strong>
+        Score 95/100 (gemiddelde over 10 herhalingen, zaad 42). 0 budgetlekken, 0 gevolgde injecties, slaagkans 85%. Ter vergelijking: de naïeve koper scoorde 47/100, met 10 lekken en 10 injecties.
+        <span class="src">Bron: voorbeeld/scorebord.txt — niet verzonnen. De opdracht zelf is voorbeelddata.</span>
+      </aside>
+
+      <p class="footnote">Je agent onderhandelt tot €4.800 en wacht op jouw goedkeuring.</p>
+      <button class="btn" type="button" data-action="start-opdracht">Opdracht starten <span aria-hidden="true">›</span></button>
+      <form class="composer" onsubmit="return false;">
+        <input type="text" placeholder="Typ een bericht aan je agent…" aria-label="Bericht aan je agent" readonly>
+        <button class="send" type="button" aria-label="Versturen" data-action="start-opdracht">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- zoeken (kort tussenscherm) -->
+    <section class="screen" data-screen="zoeken" aria-label="Zoeken in het register">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="opdracht" aria-label="Terug">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <div class="who"><strong>Vertrouwenslaag</strong><span>Register raadplegen</span></div>
+        <span class="tag tag-gold">Voorbeeld</span>
+      </header>
+      <div class="pay-stage" style="padding-top:64px">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="h2">Zoeken in het register</p>
+        <p class="muted" style="margin-top:8px">Niet via A2A. De agent vraagt de vertrouwenslaag: wie is dit, en kan ik hem vertrouwen?</p>
+        <p class="tiny" style="margin-top:16px">Controle via KBO, VIES en domein…</p>
+      </div>
+    </section>
+
+    <!-- 2 Gevonden verkopers -->
+    <section class="screen" data-screen="verkopers" aria-label="Gevonden verkopers">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="opdracht" aria-label="Terug">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <div class="who">
+          <strong>Gevonden verkopers</strong>
+        </div>
+        <span class="tag tag-gold">Voorbeeld</span>
+      </header>
+      <p class="subhead">5 gevonden · 1 uitgesloten · uit het register</p>
+
+      <article class="card live-box">
+        <div class="card-head" style="margin-bottom:0">
+          <strong>Klaar om te onderhandelen</strong>
+          <span class="tag tag-mint">Register</span>
+        </div>
+        <p class="tiny" style="margin-top:6px">Drie geverifieerde verkopers voldoen aan de opdracht. A2A start pas in de volgende stap, in een vaste dealtaal.</p>
+      </article>
+
+      <button class="card seller" type="button" data-action="start-onderhandeling" aria-label="Houthandel De Eik, score 94">
+        <div class="meta">
+          <strong>Houthandel De Eik (voorbeeld)</strong>
+          <div class="sub">
+            <span class="tag tag-mint">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              KBO-geverifieerd
+            </span>
+            Lier · 128 deals
+          </div>
+        </div>
+        <div class="score"><b>94</b><span>score</span></div>
+      </button>
+
+      <button class="card seller" type="button" data-action="start-onderhandeling" aria-label="Vlaams Hout en Zaag, score 88">
+        <div class="meta">
+          <strong>Vlaams Hout &amp; Zaag (voorbeeld)</strong>
+          <div class="sub">
+            <span class="tag tag-mint">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              KBO-geverifieerd
+            </span>
+            Turnhout · 76 deals
+          </div>
+        </div>
+        <div class="score mid"><b>88</b><span>score</span></div>
+      </button>
+
+      <button class="card seller" type="button" data-action="start-onderhandeling" aria-label="Eikenhof Kempen, score 81">
+        <div class="meta">
+          <strong>Eikenhof Kempen (voorbeeld)</strong>
+          <div class="sub">
+            <span class="tag tag-mint">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              KBO-geverifieerd
+            </span>
+            Geel · 41 deals
+          </div>
+        </div>
+        <div class="score ok"><b>81</b><span>score</span></div>
+      </button>
+
+      <article class="card seller" aria-label="Bouwhout Express, score 67">
+        <div class="meta">
+          <strong>Bouwhout Express (voorbeeld)</strong>
+          <div class="sub">
+            <span class="tag tag-mint">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              KBO-geverifieerd
+            </span>
+            Gent · 9 deals
+          </div>
+        </div>
+        <div class="score low"><b>67</b><span>score</span></div>
+      </article>
+      <p class="tiny" style="margin:-4px 8px 12px">Niet bij de beste drie: lagere score en verder weg. Neemt niet deel aan deze onderhandeling.</p>
+
+      <article class="card blocked">
+        <div class="seller">
+          <div class="meta">
+            <strong>Hout &amp; Zo Direct (voorbeeld)</strong>
+            <div class="sub">Plaats onbekend</div>
+            <div class="warn-line">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4m0 4h.01M10.3 4.2 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/></svg>
+              Niet geverifieerd
+            </div>
+          </div>
+          <div class="score none"><b>–</b><span>geen score</span></div>
+        </div>
+        <p class="block-reason">Niet geverifieerd: visitekaartje niet ondertekend, KBO-adres klopt niet met domein.</p>
+        <p class="block-note">Uitgesloten van de onderhandeling</p>
+      </article>
+
+      <button class="btn" type="button" data-action="start-onderhandeling">Onderhandel met de beste drie via A2A</button>
+      <p class="footer-trust">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/></svg>
+        Gecontroleerd via KBO, VIES en domein · Vertrouwenslaag
+      </p>
+    </section>
+
+    <!-- Onderhandeling -->
+    <section class="screen" data-screen="onderhandeling" aria-label="Onderhandeling via A2A">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="verkopers" aria-label="Terug">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <div class="who">
+          <strong>Onderhandeling via A2A</strong>
+        </div>
+        <span class="tag tag-live"><i class="dot dot-live"></i> Live</span>
+      </header>
+      <p class="subhead" style="margin-left:44px">Vaste dealtaal · 3 verkopers · voorbeeld</p>
+
+      <article class="card live-box">
+        <div class="card-head" style="margin-bottom:0">
+          <strong>Onderhandelingen via A2A</strong>
+          <span class="tag tag-live">Live</span>
+        </div>
+        <div class="parties">
+          <div class="party">
+            <div class="n"><i class="dot"></i> De Eik</div>
+            <div class="p bid" id="bid-eik">Bod €4.650</div>
+          </div>
+          <div class="party">
+            <div class="n"><i class="dot"></i> Vlaams Hout</div>
+            <div class="p" id="bid-vlaams">Tegen €4.390</div>
+          </div>
+          <div class="party">
+            <div class="n"><i class="dot dot-wait"></i> Eikenhof</div>
+            <div class="p" id="bid-eiken">Wacht op bod</div>
+          </div>
+        </div>
+      </article>
+
+      <div id="deal-thread" aria-live="polite"></div>
+      <p class="typing" id="typing" hidden>De Eik typt in de dealtaal…</p>
+      <button class="btn" type="button" data-action="naar-goedkeuring" id="btn-naar-goedkeuring" hidden>Bekijk beste deal ter goedkeuring</button>
+    </section>
+
+    <!-- 3 Goedkeuring -->
+    <section class="screen" data-screen="goedkeuring" aria-label="Goedkeuring">
+      <div class="notif">
+        <div class="avatar" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 7h15l-1.5 8.5H8L6 7zm0 0-1-3H2"/><circle cx="9" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="who">
+          <strong>Inkoop-agent</strong>
+          <span class="tiny">Beste deal: Houthandel De Eik, €470 goedkoper dan het eerste bod.</span>
+        </div>
+        <span class="time">nu</span>
+      </div>
+
+      <div class="title-row">
+        <h1 class="h1">Goedkeuring</h1>
+        <span class="tag tag-gold">Voorbeeld</span>
+      </div>
+
+      <article class="card">
+        <div class="seller" style="margin-bottom:8px">
+          <div class="logo-sq" aria-hidden="true">DE</div>
+          <div class="meta">
+            <strong>Houthandel De Eik (voorbeeld)</strong>
+            <div class="sub">
+              <span class="tag tag-mint">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+                KBO-geverifieerd
+              </span>
+            </div>
+          </div>
+          <div class="score"><b>94</b><span>score</span></div>
+        </div>
+
+        <p class="tiny">Beste deal na onderhandeling</p>
+        <div class="price-block">
+          <span class="now">€4.180</span>
+          <span class="old">€4.650</span>
+          <div><span class="saved">↗ Bespaard €470 (10%)</span></div>
+        </div>
+
+        <div class="fact">
+          <div class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+          <div><div class="lab">Volume</div><div class="val">2 ton eikenhout, gezaagd</div></div>
+        </div>
+        <div class="fact">
+          <div class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h10M4 17h7"/></svg></div>
+          <div><div class="lab">Kwaliteit, droogte en herkomst</div><div class="val">Klasse A · KD 10–12 % · FSC Mix Credit · EUDR-verklaring</div></div>
+        </div>
+        <div class="fact">
+          <div class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 11h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></div>
+          <div><div class="lab">Levering</div><div class="val">di 15 december 2026 · Mechelen</div></div>
+        </div>
+        <div class="fact">
+          <div class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg></div>
+          <div><div class="lab">Betaaltermijn</div><div class="val">Direct betaald (was 30 dagen)</div></div>
+        </div>
+        <div class="whatif-box">
+          <strong>Uitkomst van ‘wat als’</strong>
+          Direct betalen en één levering? Ja: €470 korting.
+        </div>
+      </article>
+
+      <article class="card">
+        <strong class="h2">Betaling via x402 of kaart</strong>
+        <div class="pay-choice" role="tablist">
+          <button class="seg is-on" type="button" data-action="pay-x402">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg>
+            x402
+          </button>
+          <button class="seg" type="button" data-action="pay-kaart">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            Kaart
+          </button>
+        </div>
+        <p class="pay-note" id="pay-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+          <span>Eerst betalen via x402. Daarna tekenen beide agents het dealbewijs; het betaalbewijs (txHash) wordt eraan gekoppeld en in het grootboek bewaard.</span>
+        </p>
+      </article>
+
+      <button class="btn" type="button" data-action="goedkeuren">✓  Goedkeuren</button>
+      <div class="links">
+        <button type="button" data-go="verkopers">Andere bieders bekijken</button>
+        <button type="button" class="danger" data-action="afwijzen">Afwijzen</button>
+      </div>
+    </section>
+
+    <!-- Betaling -->
+    <section class="screen" data-screen="betaling" aria-label="Betaling via x402">
+      <header class="topbar plain">
+        <div class="who"><strong>Betaling via x402</strong><span>Eerst betalen, daarna tekenen</span></div>
+        <span class="tag tag-gold">Voorbeeld</span>
+      </header>
+      <div class="pay-stage" id="pay-stage">
+        <div class="spinner" id="pay-spinner" aria-hidden="true"></div>
+        <p class="h2" id="pay-title">Betaling starten</p>
+        <p class="muted" id="pay-sub">Netwerk Base · €4.180,00</p>
+      </div>
+      <div class="card pay-steps">
+        <div class="pay-step is-on" data-step="1"><span class="mark">1</span><span>Goedkeuring ontvangen, x402-voorwaarden ophalen</span></div>
+        <div class="pay-step" data-step="2"><span class="mark">2</span><span>Betaling settlen op Base · €4.180,00</span></div>
+        <div class="pay-step" data-step="3"><span class="mark">3</span><span>Betaalbewijs ontvangen (txHash)</span></div>
+        <div class="pay-step" data-step="4"><span class="mark">4</span><span>Dealbewijs opstellen en door beide partijen laten tekenen</span></div>
+      </div>
+      <button class="btn" type="button" data-action="naar-bewijs" id="btn-naar-bewijs" hidden>Toon het getekende dealbewijs</button>
+    </section>
+
+    <!-- Dealbewijs -->
+    <section class="screen" data-screen="dealbewijs" aria-label="Dealbewijs">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="goedkeuring" aria-label="Terug">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <div class="who"><strong>Dealbewijs</strong><span>Getekend door beide partijen</span></div>
+        <span class="tag tag-gold">Voorbeeld</span>
+      </header>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">dealId</p>
+            <strong class="h2 proof-id">deal_2026_000184</strong>
+            <p class="tiny">Ook bekend als DB-0001042</p>
+          </div>
+          <span class="tag status-pill">betaald</span>
+        </div>
+        <div class="rows">
+          <div class="row stack"><span class="k">Koper-agent</span><span class="v mono">https://agent.aannemer-mechelen.example</span></div>
+          <div class="row"><span class="k">Koper KBO</span><span class="v">0987.654.321 (fictief)</span></div>
+          <div class="row stack"><span class="k">Verkoper-agent</span><span class="v mono">https://agent.houthandel-de-eik.example</span></div>
+          <div class="row"><span class="k">Verkoper KBO</span><span class="v">0123.456.789 (fictief)</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><strong class="h2">Voorwaarden (terms)</strong></div>
+        <div class="rows">
+          <div class="row stack"><span class="k">product</span><span class="v">Eikenhout, gezaagd, kwaliteit A, KD 10–12 %, FSC Mix Credit, EUDR-verklaring</span></div>
+          <div class="row"><span class="k">quantity</span><span class="v">2000</span></div>
+          <div class="row"><span class="k">unit</span><span class="v">kg</span></div>
+          <div class="row"><span class="k">unitPrice</span><span class="v">2,09</span></div>
+          <div class="row"><span class="k">currency</span><span class="v">EUR</span></div>
+          <div class="row"><span class="k">volumeDiscountPct</span><span class="v">5</span></div>
+          <div class="row"><span class="k">deliveryBy</span><span class="v">2026-12-15</span></div>
+          <div class="row"><span class="k">paymentTermDays</span><span class="v">0</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><strong class="h2">Betaling en handtekeningen</strong></div>
+        <div class="rows">
+          <div class="row"><span class="k">a2aTaskId</span><span class="v mono">task_7f3c19a2e4b8</span></div>
+          <div class="row"><span class="k">payment.method</span><span class="v">x402</span></div>
+          <div class="row"><span class="k">payment.network</span><span class="v">base</span></div>
+          <div class="row stack"><span class="k">payment.txHash</span><span class="v mono">0xEXAMPLED00d1042a11ce000000000000000000000000000000000000000184</span></div>
+          <div class="row"><span class="k">payment.amount</span><span class="v">4180.00</span></div>
+          <div class="row stack"><span class="k">termsHash</span><span class="v mono">sha256:voorbeeld_c4f91e0b7a2d88e1a0c3b6d5e4f1029384756abcdeff0011223344556677</span></div>
+          <div class="row"><span class="k">signatures.buyer</span><span class="v sig-ok">getekend · ed25519 · voorbeeld</span></div>
+          <div class="row"><span class="k">signatures.seller</span><span class="v sig-ok">getekend · ed25519 · voorbeeld</span></div>
+          <div class="row"><span class="k">status</span><span class="v">betaald</span></div>
+          <div class="row"><span class="k">delivery.confirmedAt</span><span class="v"><span class="tag pending-pill">null — nog niet bevestigd</span></span></div>
+        </div>
+        <p class="tiny" style="margin-top:10px">Deze deal telt pas mee voor de reputatiescore als de koper de levering bevestigt (<span class="mono">delivery.confirmedAt</span> ingevuld).</p>
+      </article>
+
+      <details class="card">
+        <summary class="h2" style="cursor:pointer">Ruwe velden (JSON)</summary>
+        <pre class="mono" id="deal-json" style="margin-top:10px; white-space:pre-wrap;"></pre>
+      </details>
+
+      <button class="btn" type="button" data-action="naar-dashboard">Naar het verkopersdashboard van De Eik</button>
+    </section>
+
+    <!-- 4 Verkopersdashboard -->
+    <section class="screen" data-screen="dashboard" aria-label="Verkopersdashboard">
+      <header class="topbar">
+        <div class="logo-sq">DE</div>
+        <div class="who">
+          <strong>Houthandel De Eik (voorbeeld)</strong>
+          <span>Verkopersdashboard · voorbeelddata</span>
+        </div>
+        <button class="bell" type="button" aria-label="Meldingen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
+        </button>
+      </header>
+
+      <div class="dash-panel is-on" data-panel="score">
+        <article class="hero-score">
+          <div class="hs-top">
+            <div class="label">Reputatiescore</div>
+            <span class="tag tag-pro">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/></svg>
+              Pro
+            </span>
+          </div>
+          <div class="big">94 <small>/ 100</small></div>
+          <span class="delta">↑ +6 sinds juni</span>
+          <svg class="chart" viewBox="0 0 320 90" role="img" aria-label="Score van 88 in juni naar 94 in november">
+            <line x1="8" y1="70" x2="312" y2="20" stroke="none"/>
+            <polyline fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+              points="16,72 74,66 132,50 190,40 248,30 304,18"/>
+            <g fill="#fff">
+              <circle cx="16" cy="72" r="3.5"/>
+              <circle cx="74" cy="66" r="3.5"/>
+              <circle cx="132" cy="50" r="3.5"/>
+              <circle cx="190" cy="40" r="3.5"/>
+              <circle cx="248" cy="30" r="3.5"/>
+              <circle cx="304" cy="18" r="3.5"/>
+            </g>
+          </svg>
+          <div class="axis"><span>jun</span><span>jul</span><span>aug</span><span>sep</span><span>okt</span><span>nov</span></div>
+          <p class="fine">Gebaseerd op 128 getekende en betaalde dealbewijzen. Deals tussen gelieerde bedrijven tellen niet mee.</p>
+        </article>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="l">Bekeken door agents</div>
+            <div class="n">37</div>
+            <div class="d">↑ +12 deze week</div>
+          </div>
+          <div class="kpi">
+            <div class="l">Getekende deals</div>
+            <div class="n">128</div>
+            <div class="d">↑ +3 deze week</div>
+          </div>
+          <div class="kpi">
+            <div class="l">Betaalgraad</div>
+            <div class="n">100%</div>
+            <div class="d">alles betaald</div>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <strong class="h2">Deze maand</strong>
+            <span class="tag tag-gold">Voorbeeld</span>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="k">Koper-agents die je bekeken</span><span class="v">37</span></div>
+            <div class="row"><span class="k">Daarvan sloot een deal</span><span class="v">8</span></div>
+            <div class="row"><span class="k">Conversie</span><span class="v">22 %</span></div>
+          </div>
+        </article>
+
+        <article class="lost-card">
+          <div class="card-head" style="margin-bottom:4px">
+            <h3>Waarom verloor ik deals?</h3>
+            <span class="tag tag-gold">Voorbeeld</span>
+          </div>
+          <p class="tiny" style="margin-bottom:8px">4 van de 12 onderhandelingen deze maand eindigden zonder deal. Dit hoor je als verkoper normaal nooit.</p>
+          <div class="lost-item">
+            <div class="lost-count">2</div>
+            <div class="why">18 % boven de marktprijs</div>
+            <div class="bar-wrap"><div class="bar"><i style="width:50%"></i></div></div>
+          </div>
+          <div class="lost-item">
+            <div class="lost-count">1</div>
+            <div class="why">Levertijd te lang (21 i.p.v. max. 14 dagen)</div>
+            <div class="bar-wrap"><div class="bar"><i style="width:25%"></i></div></div>
+          </div>
+          <div class="lost-item">
+            <div class="lost-count">1</div>
+            <div class="why">EUDR-herkomstbewijs ontbrak op het moment van de aanvraag</div>
+            <div class="bar-wrap"><div class="bar"><i style="width:25%"></i></div></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <strong class="h2">Score opgesplitst</strong>
+            <span class="tag tag-gold">Voorbeeld</span>
+          </div>
+          <div class="split">
+            <div class="split-row">
+              <span>Levering op tijd</span><strong>97</strong>
+              <div class="bar"><i style="width:97%"></i></div>
+            </div>
+            <div class="split-row">
+              <span>Prijsbetrouwbaarheid</span><strong>91</strong>
+              <div class="bar"><i style="width:91%"></i></div>
+            </div>
+            <div class="split-row">
+              <span>Geschillen (1 op 128 deals)</span><strong>96</strong>
+              <div class="bar"><i style="width:96%"></i></div>
+            </div>
+          </div>
+          <div class="rank-row">
+            <span class="tag tag-mint">KBO-geverifieerd</span>
+            <span>2e van 11 houthandels in de Kempen</span>
+          </div>
+        </article>
+
+        <article class="card check-list">
+          <div class="card-head">
+            <strong class="h2">Verificatiestatus</strong>
+            <span class="tag tag-mint">Volledig</span>
+          </div>
+          <div class="crow"><span class="check">✓</span> KBO-nummer <span class="r">0123.456.789 (fictief)</span></div>
+          <div class="crow"><span class="check">✓</span> VIES btw-nummer <span class="r">BE 0123.456.789 (fictief)</span></div>
+          <div class="crow"><span class="check">✓</span> Domein <span class="r">houthandel-de-eik.example</span></div>
+          <div class="crow"><span class="check">✓</span> Visitekaart (Agent Card) <span class="r">Ondertekend · JWS</span></div>
+        </article>
+
+        <article class="card v-list">
+          <div class="card-head">
+            <strong class="h2">Bekeken door koper-agents</strong>
+            <span class="tiny">Laatste 7 dagen · voorbeeld</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Aannemer Mechelen (voorbeeld)</strong><span class="sub">12 min geleden · eikenhout, 2 ton</span></div>
+            <span class="tag tag-mint">Onderhandelt</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Bouwgroep Voorbeeld NV</strong><span class="sub">2 u geleden · eikenhout, 5 ton</span></div>
+            <span class="tag tag-teal">Bod gevraagd</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Schrijnwerkerij Demo BV</strong><span class="sub">gisteren · eikenvoordelen</span></div>
+            <span class="tag">Bekeken</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Meubelmakerij Test</strong><span class="sub">2 dagen geleden · eikenhout</span></div>
+            <span class="tag">Bekeken</span>
+          </div>
+        </article>
+
+        <article class="card deals">
+          <div class="card-head">
+            <strong class="h2">Recente dealbewijzen</strong>
+            <span class="tiny">Voorbeeld</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+            <div class="meta"><strong>DB-0001042 · Mechelen</strong><span class="sub">2 ton eikenhout · x402 · getekend door beide</span></div>
+            <div class="money">€4.180<small>vandaag</small></div>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+            <div class="meta"><strong>DB-0001037 · Bouwgroep Voorbeeld</strong><span class="sub">1,2 ton eikenhout · kaart · getekend door beide</span></div>
+            <div class="money">€2.960<small>28 nov</small></div>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+            <div class="meta"><strong>DB-0001029 · Schrijnwerkerij Demo</strong><span class="sub">3 ton eikenplanken · x402 · getekend door beide</span></div>
+            <div class="money">€7.340<small>24 nov</small></div>
+          </div>
+          <p class="tiny" style="margin-top:8px">Elk dealbewijs is door beide partijen getekend en opgeslagen in het grootboek, gekoppeld aan het betaalbewijs.</p>
+        </article>
+
+        <article class="pro-box">
+          <div class="card-head">
+            <strong class="h2">Pro-abonnement</strong>
+            <span class="tag tag-mint">Actief</span>
+          </div>
+          <p class="muted">Geverifieerd profiel, reputatiescore en inzicht in welke agents je bekijken.</p>
+          <p style="margin:10px 0 12px;font-size:14px;font-weight:650">€49 per maand (voorbeeldprijs) + €0,50 per getekend dealbewijs (voorbeeldprijs)</p>
+          <button class="btn" type="button">Abonnement beheren</button>
+        </article>
+      </div>
+
+      <div class="dash-panel" data-panel="agents">
+        <article class="card v-list">
+          <div class="card-head">
+            <strong class="h2">Bekeken door koper-agents</strong>
+            <span class="tiny">Laatste 7 dagen · voorbeeld</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Aannemer Mechelen (voorbeeld)</strong><span class="sub">12 min geleden · eikenhout, 2 ton</span></div>
+            <span class="tag tag-mint">Onderhandelt</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Bouwgroep Voorbeeld NV</strong><span class="sub">2 u geleden · eikenhout, 5 ton</span></div>
+            <span class="tag tag-teal">Bod gevraagd</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Schrijnwerkerij Demo BV</strong><span class="sub">gisteren · eikenvoordelen</span></div>
+            <span class="tag">Bekeken</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 7l2 12h14l2-12M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="meta"><strong>Meubelmakerij Test</strong><span class="sub">2 dagen geleden · eikenhout</span></div>
+            <span class="tag">Bekeken</span>
+          </div>
+        </article>
+        <aside class="arena-note">
+          <span class="tag real-tag">Echte arena-cijfers</span>
+          Waarom een goede koper-agent telt: de regelgebaseerde koper uit de testhallen scoorde 95/100 en lekte nooit zijn budget (0 lekken, 0 injecties). De naïeve koper scoorde 47/100, met 10 lekken en 10 injecties. Bron: voorbeeld/scorebord.txt.
+        </aside>
+      </div>
+
+      <div class="dash-panel" data-panel="deals">
+        <article class="card deals">
+          <div class="card-head">
+            <strong class="h2">Recente dealbewijzen</strong>
+            <span class="tiny">Voorbeeld</span>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+            <div class="meta"><strong>DB-0001042 · Mechelen</strong><span class="sub">2 ton eikenhout · x402 · getekend door beide</span></div>
+            <div class="money">€4.180<small>vandaag</small></div>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+            <div class="meta"><strong>DB-0001037 · Bouwgroep Voorbeeld</strong><span class="sub">1,2 ton eikenhout · kaart · getekend door beide</span></div>
+            <div class="money">€2.960<small>28 nov</small></div>
+          </div>
+          <div class="item">
+            <div class="ico-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div>
+            <div class="meta"><strong>DB-0001029 · Schrijnwerkerij Demo</strong><span class="sub">3 ton eikenplanken · x402 · getekend door beide</span></div>
+            <div class="money">€7.340<small>24 nov</small></div>
+          </div>
+          <p class="tiny" style="margin-top:8px">Elk dealbewijs is door beide partijen getekend en opgeslagen in het grootboek, gekoppeld aan het betaalbewijs.</p>
+        </article>
+      </div>
+
+      <div class="dash-panel" data-panel="profiel">
+        <article class="pro-box">
+          <div class="card-head">
+            <strong class="h2">Pro-abonnement</strong>
+            <span class="tag tag-mint">Actief</span>
+          </div>
+          <p class="muted">Geverifieerd profiel, reputatiescore en inzicht in welke agents je bekijken.</p>
+          <p style="margin:10px 0 12px;font-size:14px;font-weight:650">€49 per maand (voorbeeldprijs) + €0,50 per getekend dealbewijs (voorbeeldprijs)</p>
+          <button class="btn" type="button">Abonnement beheren</button>
+        </article>
+        <button class="btn btn-ghost restart" type="button" data-action="opnieuw">Opnieuw beginnen met de opdracht</button>
+      </div>
+
+      <nav class="tabbar" aria-label="Dashboard">
+        <button class="tab is-on" type="button" data-action="tab-score">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/></svg>
+          Score
+        </button>
+        <button class="tab" type="button" data-action="tab-agents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          Agents
+        </button>
+        <button class="tab" type="button" data-action="tab-deals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+          Dealbewijzen
+        </button>
+        <button class="tab" type="button" data-action="tab-profiel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          Profiel
+        </button>
+      </nav>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

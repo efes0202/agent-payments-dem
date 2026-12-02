@@ -150,6 +150,7 @@ src/buyer-agent.ts        ontdekken, onderhandelen, betalen
 src/wallets.ts            env-keys of wegwerp-sleutels (mock)
 src/run-demo.ts           start alles en draait de basisdemo
 src/arena/                onderhandelings-testomgeving (kopers, verkopers, score, rapport)
+prototype/                klikbaar mobiel prototype van de vertrouwenslaag-use case
 ```
 
 
@@ -245,6 +246,19 @@ Alles hieronder is geraakt tijdens het bouwen of zit inherent in de protocollen.
 16. **Onderhandeling is een aanvalsoppervlak.** Een Agent Card zonder handtekening plus vrije tekst in A2A-berichten maakt prompt injection en sociaal budget-ontfutselen triviaal. Kopers die alleen de JSON-prijs lezen, zijn hier merkbare veiliger dan kopers die de tekst “gehoorzamen”.
 17. **Een deal in A2A is nog geen betaling.** Een naïeve agent kan $1,50 toezeggen; de aparte beleidslaag weigert daarna de x402-betaling. De verkoper denkt misschien dat er een deal is. Iemand moet die twee lagen verzoenen (annuleren, uitleggen, loggen).
 18. **Valse deadlines zitten niet in het protocol.** “Dit aanbod vervalt over 20 seconden” is alleen tekst. Er is geen afdwingbare timer in onze A2A-berichten. Een agent die haast behandelt als een feit, geeft die controle weg.
+
+
+## Klikbaar prototype (vertrouwenslaag)
+
+Statische, mobiele webpagina van de use case **2 ton eikenhout**: opdracht, zoeken in het register van de vertrouwenslaag, onderhandeling via A2A, goedkeuring, betaling via x402 (eerst) en daarna het getekende dealbewijs, en het verkopersdashboard. Geen build-stap, geen extra afhankelijkheden.
+
+Werkt offline door `prototype/index.html` in een browser te openen, of lokaal te serveren (handig om de pagina op je gsm te openen):
+
+```bash
+npm run prototype
+```
+
+Dat start een eenvoudige Node-server op [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Alle bedrijven en KBO-nummers zijn fictief en als **voorbeeld** gemarkeerd. De scores 95/100 (regelgebaseerde koper, 0 lekken, 0 injecties) en 47/100 (naïeve koper, 10 lekken, 10 injecties) komen uit de echte arena-run in [`voorbeeld/scorebord.txt`](voorbeeld/scorebord.txt).
 
 ## Licentie
 
