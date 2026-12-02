@@ -150,7 +150,7 @@ src/buyer-agent.ts        ontdekken, onderhandelen, betalen
 src/wallets.ts            env-keys of wegwerp-sleutels (mock)
 src/run-demo.ts           start alles en draait de basisdemo
 src/arena/                onderhandelings-testomgeving (kopers, verkopers, score, rapport)
-prototype/                klikbaar mobiel prototype van de vertrouwenslaag-use case
+prototype/                clickable mobile prototype of the trust-layer use case (English UI)
 ```
 
 
@@ -250,7 +250,7 @@ Alles hieronder is geraakt tijdens het bouwen of zit inherent in de protocollen.
 
 ## Klikbaar prototype (vertrouwenslaag)
 
-Statische, mobiele webpagina van de use case **2 ton eikenhout**: opdracht, zoeken in het register van de vertrouwenslaag, onderhandeling via A2A, goedkeuring, betaling via x402 (eerst) en daarna het getekende dealbewijs, en het verkopersdashboard. Geen build-stap, geen extra afhankelijkheden.
+Statische, mobiele webpagina van de use case **2 tons of oak** (2 ton eikenhout). De interface is in eenvoudig Engels: brief, search in the trust layer register, negotiation via A2A (inclusief **Negotiate further** en **Review best deal for approval**), approval, payment via x402 (eerst) en daarna het getekende deal proof, en het seller dashboard. Geen build-stap, geen extra afhankelijkheden.
 
 Online op je gsm: [https://efes0202.github.io/agent-payments-dem/](https://efes0202.github.io/agent-payments-dem/).
 
@@ -260,7 +260,7 @@ Werkt offline door `prototype/index.html` in een browser te openen, of lokaal te
 npm run prototype
 ```
 
-Dat start een eenvoudige Node-server op [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Alle bedrijven en KBO-nummers zijn fictief en als **voorbeeld** gemarkeerd. De scores 95/100 (regelgebaseerde koper, 0 lekken, 0 injecties) en 47/100 (naïeve koper, 10 lekken, 10 injecties) komen uit de echte arena-run in [`voorbeeld/scorebord.txt`](voorbeeld/scorebord.txt).
+Dat start een eenvoudige Node-server op [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Alle bedrijven en KBO-nummers zijn fictief en als **Example** gemarkeerd. De scores 95/100 (regelgebaseerde koper, 0 lekken, 0 injecties) en 47/100 (naïeve koper, 10 lekken, 10 injecties) komen uit de echte arena-run in [`voorbeeld/scorebord.txt`](voorbeeld/scorebord.txt).
 
 ## Licentie
 

@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, data) => {
     if (err) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Niet gevonden");
+      res.end("Not found");
       return;
     }
     res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
@@ -40,5 +40,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(port, host, () => {
   console.log(`Prototype: http://${host}:${port}/`);
-  console.log("Open index.html ook rechtstreeks, zonder server: prototype/index.html");
+  console.log("You can also open index.html directly: prototype/index.html");
 });

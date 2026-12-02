@@ -1,4 +1,4 @@
-/* Vertrouwenslaag prototype — stijl naar Figma-schermen (use case 2 ton eikenhout) */
+/* Trust layer prototype — style from the Figma screens (use case: 2 tons of oak) */
 :root {
   --bg: #f3f6f5;
   --bg-side: #dce6e3;
@@ -301,8 +301,8 @@ a { color: var(--teal); }
 }
 .deal-msg.buyer .from { color: #1e3a6e; }
 .deal-msg.whatif { background: var(--teal-soft); }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13px; }
-.kv span:nth-child(odd) { color: var(--ink-soft); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; align-items: start; }
+.kv span:nth-child(odd) { color: var(--ink-soft); white-space: nowrap; }
 .kv span:nth-child(even) { font-weight: 650; text-align: right; }
 .typing { font-size: 12px; color: var(--ink-mute); padding: 4px 8px 12px; }
 
@@ -517,8 +517,10 @@ a { color: var(--teal); }
   .app {
     border-radius: 36px;
     box-shadow: 0 20px 50px rgba(16,33,31,.12), 0 0 0 10px #eef3f1, 0 0 0 11px #d5dedb;
+    height: 844px;
     min-height: 844px;
-    overflow: clip;
+    overflow: auto;
+    transform: translateZ(0);
   }
 }
 
@@ -537,3 +539,86 @@ html.shot .screen { padding-bottom: 24px; }
 .pay-step.is-done .mark::after { content: "✓"; font-size: 11px; }
 .notif .who { flex: 1; min-width: 0; padding-right: 4px; }
 .notif .who .tiny { display: block; margin-top: 2px; }
+
+/* ——— negotiate further ——— */
+.nego-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.nego-actions[hidden] { display: none; }
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 52px;
+  background: #fff; color: var(--teal);
+  border: 1.5px solid var(--teal);
+  border-radius: 16px;
+  font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+}
+.btn-secondary:active { transform: scale(.99); background: var(--teal-soft); }
+
+.sheet-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(16, 33, 31, 0.45);
+  z-index: 40;
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s ease;
+}
+.sheet-backdrop.is-on { opacity: 1; pointer-events: auto; }
+.sheet-backdrop[hidden] { display: none; }
+
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  max-width: 430px; margin: 0 auto;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  z-index: 41;
+  box-shadow: 0 -8px 30px rgba(16, 33, 31, 0.14);
+  transform: translateY(110%);
+  transition: transform .25s ease;
+}
+.sheet.is-on { transform: none; }
+.sheet[hidden] { display: none; }
+.sheet-handle {
+  width: 36px; height: 4px; border-radius: 99px;
+  background: var(--line-strong);
+  margin: 4px auto 12px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip {
+  border: 1px solid var(--line-strong);
+  background: #fff; color: var(--ink);
+  border-radius: 999px; padding: 8px 12px;
+  font-size: 13px; font-weight: 650;
+}
+.chip.is-on {
+  background: var(--teal); color: #fff; border-color: var(--teal);
+}
+.field-label {
+  display: block; font-size: 13px; font-weight: 650;
+  margin-bottom: 6px;
+}
+.price-field {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border: 1px solid var(--line-strong);
+  border-radius: 14px; padding: 0 14px; height: 48px;
+  margin-bottom: 10px;
+}
+.price-field span { color: var(--ink-soft); font-weight: 700; }
+.price-field input {
+  flex: 1; border: 0; outline: none; background: transparent;
+  font-size: 16px; min-width: 0; color: var(--ink);
+}
+.mandate { font-size: 12px; color: var(--ink-soft); line-height: 1.4; margin-bottom: 8px; }
+.sheet-notice {
+  background: var(--danger-bg); color: var(--danger);
+  border: 1px solid var(--danger-line);
+  border-radius: 12px; padding: 10px 12px;
+  font-size: 13px; line-height: 1.45; margin: 8px 0;
+  font-weight: 550;
+}
+.sheet-notice[hidden] { display: none; }
+
+html.shot .sheet,
+html.shot .sheet-backdrop { max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet-backdrop { transition: none; }
+}
