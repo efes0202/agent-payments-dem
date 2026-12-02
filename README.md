@@ -252,6 +252,8 @@ Alles hieronder is geraakt tijdens het bouwen of zit inherent in de protocollen.
 
 Statische, mobiele webpagina van de use case **2 ton eikenhout**: opdracht, zoeken in het register van de vertrouwenslaag, onderhandeling via A2A, goedkeuring, betaling via x402 (eerst) en daarna het getekende dealbewijs, en het verkopersdashboard. Geen build-stap, geen extra afhankelijkheden.
 
+Online op je gsm: [https://efes0202.github.io/agent-payments-dem/](https://efes0202.github.io/agent-payments-dem/).
+
 Werkt offline door `prototype/index.html` in een browser te openen, of lokaal te serveren (handig om de pagina op je gsm te openen):
 
 ```bash
