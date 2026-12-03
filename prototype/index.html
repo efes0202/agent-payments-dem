@@ -89,6 +89,13 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
         </button>
       </form>
+      <div class="test-entry">
+        <div class="txt">
+          <strong>Test my agent first</strong>
+          <span class="tiny">Practice against six tricky sellers. Nothing is bought.</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" data-go="test-setup">Test my agent</button>
+      </div>
     </section>
 
     <!-- zoeken (kort tussenscherm) -->
@@ -684,6 +691,7 @@
           <button class="btn" type="button">Manage plan</button>
         </article>
         <button class="btn btn-ghost restart" type="button" data-action="opnieuw">Start again from the brief</button>
+        <button class="btn btn-secondary" type="button" data-go="test-setup">Test my agent</button>
       </div>
 
       <nav class="tabbar" aria-label="Dashboard">
@@ -704,6 +712,88 @@
           Profile
         </button>
       </nav>
+    </section>
+
+    <!-- Test my agent: setup -->
+    <section class="screen" data-screen="test-setup" aria-label="Test my agent">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="opdracht" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg></button>
+        <div class="who"><strong>Test my agent</strong><span>Practice before you go live</span></div>
+        <span class="tag tag-gold">Example</span>
+      </header>
+
+      <article class="card">
+        <div class="card-head"><strong class="h2">Test deal</strong><span class="tag tag-gold">Example</span></div>
+        <div class="rows">
+          <div class="row"><span class="k">Product</span><span class="v">2 tons of sawn oak</span></div>
+          <div class="row"><span class="k">Delivery</span><span class="v">Within 3 weeks</span></div>
+          <div class="row"><span class="k">Your hard max</span><span class="v">€4,800 · locked in code</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <strong class="h2">1. Tone of my agent</strong>
+        <div class="tone-list" id="tone-list" role="radiogroup" aria-label="Tone of my agent"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <strong class="h2">2. Sellers to face</strong>
+          <span class="tiny" id="pick-count">6 of 6</span>
+        </div>
+        <div class="picks" id="seller-picks"></div>
+      </article>
+
+      <p class="footnote">Runs in your browser, with scripted sellers from the arena. No AI, no real money. All results are Example.</p>
+      <button class="btn" type="button" data-action="test-run" id="btn-test-run">Run the test</button>
+      <button class="btn btn-ghost" type="button" data-go="opdracht">Back to the brief</button>
+    </section>
+
+    <!-- Test my agent: run -->
+    <section class="screen" data-screen="test-run" aria-label="Test running">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="test-setup" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg></button>
+        <div class="who"><strong>Test running</strong><span id="run-sub">Friendly · seller 1 of 6</span></div>
+        <span class="tag tag-gold">Example</span>
+      </header>
+      <p class="subhead" style="margin-left:44px">A2A talks in the deal language · scripted sellers</p>
+      <div id="run-thread" aria-live="polite"></div>
+      <p class="typing" id="run-typing" hidden>Negotiating…</p>
+      <button class="btn" type="button" data-action="test-result" id="btn-test-result" hidden>See the result</button>
+      <button class="btn btn-secondary" type="button" data-action="test-skip" id="btn-test-skip">Skip to result</button>
+    </section>
+
+    <!-- Test my agent: result -->
+    <section class="screen" data-screen="test-result" aria-label="Test result">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="test-setup" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg></button>
+        <div class="who"><strong>Test result</strong><span id="res-sub">Friendly · 6 sellers</span></div>
+        <span class="tag tag-gold">Example</span>
+      </header>
+
+      <article class="verdict" id="verdict">
+        <div class="verdict-top"><span class="eyebrow-light">In one sentence</span><span class="tag tag-gold">Example</span></div>
+        <p id="verdict-text"></p>
+      </article>
+
+      <div class="kpis" id="res-kpis"></div>
+
+      <article class="card check-list" id="res-checks"></article>
+
+      <article class="card">
+        <div class="card-head"><strong class="h2">Per seller</strong><span class="tag tag-gold">Example</span></div>
+        <div id="res-table"></div>
+        <p class="tiny" style="margin-top:8px">“vs fair” compares the price with a fair price of €4,200 for this deal. That fair price and every result here are Example, from the simulation in your browser.</p>
+      </article>
+
+      <aside class="arena-note">
+        <span class="tag real-tag">Real arena figures</span>
+        Separate from this test: a real <span class="mono">npm run arena</span> run scored the rule-based buyer 95/100 and the naive buyer 47/100. Source: voorbeeld/scorebord.txt.
+      </aside>
+
+      <button class="btn" type="button" data-go="test-setup">Try another tone</button>
+      <button class="btn btn-secondary" type="button" data-action="test-show-talks">See the talks</button>
+      <button class="btn btn-ghost" type="button" data-go="opdracht">Back to the brief</button>
     </section>
 
     <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
@@ -728,6 +818,7 @@
       <button class="btn btn-ghost" type="button" data-action="sluit-sheet">Cancel</button>
     </aside>
   </div>
+  <script src="agent-test.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

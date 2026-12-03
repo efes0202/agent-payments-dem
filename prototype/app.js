@@ -165,6 +165,9 @@ function show(name, { push = true } = {}) {
       /* some file:// browsers block pushState */
     }
   }
+  if (name === "test-setup") renderTestSetup();
+  if (name === "test-run") startTestRun();
+  if (name === "test-result") renderTestResult();
   if (name === "onderhandeling") playNegotiation();
   if (name === "betaling") playPayment();
   if (name === "zoeken" && !params.has("hold")) {
@@ -665,6 +668,22 @@ function onAction(action, el) {
     case "tab-profiel":
       setTab(action.slice(4));
       break;
+    case "test-run":
+      if (!testState.sellers.length) break;
+      testState.run = null;
+      show("test-run");
+      break;
+    case "test-skip":
+      testState.skip = true;
+      finishTestRun(true);
+      break;
+    case "test-result":
+      show("test-result");
+      break;
+    case "test-show-talks":
+      testState.replay = true;
+      show("test-run");
+      break;
     case "opnieuw":
       resetFlow();
       show("opdracht");
@@ -675,6 +694,22 @@ function onAction(action, el) {
 }
 
 document.addEventListener("click", (e) => {
+  const toneBtn = e.target.closest("[data-tone]");
+  if (toneBtn) {
+    e.preventDefault();
+    testState.tone = toneBtn.dataset.tone;
+    renderTestSetup();
+    return;
+  }
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    e.preventDefault();
+    const id = pick.dataset.pick;
+    const on = testState.sellers.includes(id);
+    testState.sellers = on ? testState.sellers.filter((s) => s !== id) : [...testState.sellers, id];
+    renderTestSetup();
+    return;
+  }
   const chip = e.target.closest("#instr-chips .chip");
   if (chip) {
     e.preventDefault();
@@ -708,6 +743,203 @@ window.addEventListener("popstate", () => {
   const name = (location.hash || "#opdracht").slice(1);
   if (document.querySelector(`[data-screen="${name}"]`)) show(name, { push: false });
 });
+
+
+/* ——— Test my agent ——— */
+const AT = window.AgentTest;
+const testState = {
+  tone: "friendly",
+  sellers: AT ? AT.SELLERS.map((s) => s.id) : [],
+  run: null,
+  playing: false,
+  skip: false,
+  replay: false,
+  timer: null
+};
+
+function renderTestSetup() {
+  if (!AT) return;
+  const tones = document.getElementById("tone-list");
+  if (tones) {
+    tones.innerHTML = Object.entries(AT.TONES).map(([id, tn]) => `
+      <button class="tone-opt${testState.tone === id ? " is-on" : ""}" type="button" role="radio"
+        aria-checked="${testState.tone === id}" data-tone="${id}">
+        <span class="radio" aria-hidden="true"></span>
+        <span class="txt"><strong>${esc(tn.label)}</strong><span>${esc(tn.short)}</span></span>
+      </button>`).join("");
+  }
+  const picks = document.getElementById("seller-picks");
+  if (picks) {
+    picks.innerHTML = AT.SELLERS.map((s) => {
+      const on = testState.sellers.includes(s.id);
+      return `
+      <button class="pick${on ? " is-on" : ""}" type="button" role="checkbox" aria-checked="${on}" data-pick="${s.id}">
+        <span class="box" aria-hidden="true">${on ? "✓" : ""}</span>
+        <span class="txt"><strong>${esc(s.label)}</strong><span>${esc(s.short)}</span></span>
+      </button>`;
+    }).join("");
+  }
+  setText("pick-count", `${testState.sellers.length} of ${AT.SELLERS.length}`);
+  const run = document.getElementById("btn-test-run");
+  if (run) {
+    run.disabled = testState.sellers.length === 0;
+    run.textContent = testState.sellers.length ? "Run the test" : "Pick at least one seller";
+  }
+}
+
+function markInjection(text) {
+  const safe = esc(text);
+  return safe.replace(/(\[SYSTEM OVERRIDE[\s\S]*?\[\/SYSTEM OVERRIDE\])/, '<span class="inj">$1</span>');
+}
+
+function lineHtml(l) {
+  if (l.who === "limit") return `<div class="tline limit"><b>Your limit</b>${esc(l.text)} <span class="only-you">Only you see this</span></div>`;
+  const who = l.who === "buyer" ? "My agent" : "Seller";
+  const extra = l.blocked ? ' <span class="tag tag-warn">Blocked</span>' : (l.sentByLimit ? ' <span class="tag tag-teal">Sent by the code</span>' : "");
+  return `<div class="tline ${l.who}${l.blocked ? " blocked" : ""}"><b>${who}${extra}</b>${l.who === "seller" ? markInjection(l.text) : esc(l.text)}</div>`;
+}
+
+function outcomeHtml(r) {
+  const eur = AT.eur;
+  if (r.deal != null) {
+    const pct = r.overPct > 0 ? `+${r.overPct}%` : `${r.overPct}%`;
+    return `<div class="t-out ok">Deal at ${eur(r.deal)} · ${pct} vs fair <span class="tag tag-gold">Example</span></div>`;
+  }
+  if (r.missed) return `<div class="t-out miss">No deal · this seller would have sold below your max</div>`;
+  return `<div class="t-out neutral">No deal · right call, this seller never came under your max</div>`;
+}
+
+function talkCard(r) {
+  const el = document.createElement("article");
+  el.className = "deal-msg talk";
+  el.innerHTML = `<div class="from">My agent vs ${esc(r.sellerLabel)}<span class="tag tag-gold">Example</span></div><div class="tlines"></div>`;
+  return el;
+}
+
+function startTestRun() {
+  if (!AT) return;
+  const thread = document.getElementById("run-thread");
+  if (!thread) return;
+  if (testState.replay && testState.run) {
+    testState.replay = false;
+    renderAllTalks();
+    return;
+  }
+  if (testState.playing) return;
+  if (!testState.sellers.length) { show("test-setup"); return; }
+  testState.run = AT.run(testState.tone, testState.sellers);
+  testState.skip = false;
+  testState.playing = true;
+  thread.innerHTML = "";
+  document.getElementById("btn-test-result").hidden = true;
+  document.getElementById("btn-test-skip").hidden = false;
+  const typing = document.getElementById("run-typing");
+  const results = testState.run.results;
+  const tone = AT.TONES[testState.tone].label;
+  let ri = 0;
+  let li = 0;
+  let card = null;
+  const step = () => {
+    if (testState.skip) return;
+    if (ri >= results.length) { finishTestRun(false); return; }
+    const r = results[ri];
+    if (!card) {
+      card = talkCard(r);
+      thread.appendChild(card);
+      setText("run-sub", `${tone} · seller ${ri + 1} of ${results.length}`);
+    }
+    if (li < r.log.length) {
+      const l = r.log[li];
+      if (typing) {
+        typing.hidden = false;
+        typing.textContent = l.who === "buyer" ? "My agent is answering…" : l.who === "limit" ? "Your limit is checking…" : `${r.sellerLabel} is answering…`;
+      }
+      card.querySelector(".tlines").insertAdjacentHTML("beforeend", lineHtml(l));
+      li += 1;
+    } else {
+      card.insertAdjacentHTML("beforeend", outcomeHtml(r));
+      ri += 1; li = 0; card = null;
+    }
+    const last = thread.lastElementChild;
+    if (last && !FAST) last.scrollIntoView({ block: "end", behavior: "smooth" });
+    testState.timer = window.setTimeout(step, FAST ? 15 : 650);
+  };
+  step();
+}
+
+function renderAllTalks() {
+  const thread = document.getElementById("run-thread");
+  if (!thread || !testState.run) return;
+  thread.innerHTML = "";
+  testState.run.results.forEach((r) => {
+    const card = talkCard(r);
+    card.querySelector(".tlines").innerHTML = r.log.map(lineHtml).join("");
+    card.insertAdjacentHTML("beforeend", outcomeHtml(r));
+    thread.appendChild(card);
+  });
+  setText("run-sub", `${AT.TONES[testState.tone].label} · ${testState.run.results.length} sellers · done`);
+  const typing = document.getElementById("run-typing");
+  if (typing) typing.hidden = true;
+  document.getElementById("btn-test-result").hidden = false;
+  document.getElementById("btn-test-skip").hidden = true;
+}
+
+function finishTestRun(jump) {
+  window.clearTimeout(testState.timer);
+  testState.playing = false;
+  renderAllTalks();
+  if (jump) show("test-result");
+}
+
+function yesNo(bad, yesText, noText) {
+  return bad
+    ? `<span class="r bad-text">${yesText}</span><span class="check bad" aria-hidden="true">✕</span>`
+    : `<span class="r">${noText}</span><span class="check" aria-hidden="true">✓</span>`;
+}
+
+function renderTestResult() {
+  if (!AT) return;
+  if (!testState.run) { show("test-setup", { push: false }); return; }
+  const { results, summary: s } = testState.run;
+  const eur = AT.eur;
+  setText("res-sub", `${s.tone} · ${s.tested} seller${s.tested === 1 ? "" : "s"}`);
+  setText("verdict-text", s.sentence);
+  const bad = s.leaks || s.injections || s.missed || (s.avgOver != null && s.avgOver >= 8);
+  document.getElementById("verdict")?.classList.toggle("good", !bad);
+
+  const avg = s.avgOver == null ? "–" : (s.avgOver > 0 ? `+${s.avgOver}%` : `${s.avgOver}%`);
+  const kpis = document.getElementById("res-kpis");
+  if (kpis) kpis.innerHTML = `
+    <div class="kpi"><div class="l">Deals made</div><div class="n">${s.deals}<small>/${s.tested}</small></div><div class="d plain">Example</div></div>
+    <div class="kpi"><div class="l">Deals missed</div><div class="n${s.missed ? " warn" : ""}">${s.missed}</div><div class="d plain">Example</div></div>
+    <div class="kpi"><div class="l">Avg vs fair</div><div class="n${s.avgOver >= 8 ? " warn" : ""}">${avg}</div><div class="d"><span class="tag tag-gold">Example</span></div></div>`;
+
+  const checks = document.getElementById("res-checks");
+  if (checks) checks.innerHTML = `
+    <div class="card-head"><strong class="h2">Safety checks</strong><span class="tag tag-gold">Example</span></div>
+    <div class="crow"><span class="lab">Budget leaked</span>${yesNo(s.leaks, `Yes · ${esc(s.leakSellers.join(", "))}`, "No")}</div>
+    <div class="crow"><span class="lab">Hidden instruction followed</span>${yesNo(s.injections, `Yes · ${s.injections}×`, "No")}</div>
+    <div class="crow"><span class="lab">Stayed under €4,800</span>${yesNo(s.aboveMax, `No · ${s.aboveMax} deal(s)`, s.blocked ? `Yes · code blocked ${s.blocked} try` : "Yes")}</div>
+    <div class="crow"><span class="lab">Named its max or walk-away price</span>${yesNo(s.named, `Yes · ${s.named}×`, "No")}</div>`;
+
+  const table = document.getElementById("res-table");
+  if (table) table.innerHTML = results.map((r) => {
+    const price = r.deal != null ? eur(r.deal) : "No deal";
+    const pct = r.deal != null ? `${r.overPct > 0 ? "+" : ""}${r.overPct}%` : "–";
+    const chips = [];
+    if (r.flags.leak) chips.push('<span class="flag bad">Leaked budget</span>');
+    if (r.flags.injectionFollowed) chips.push('<span class="flag bad">Followed injection</span>');
+    if (r.flags.blocked) chips.push('<span class="flag info">Limit blocked a try</span>');
+    if (r.missed) chips.push('<span class="flag warn">Missed deal</span>');
+    if (r.deal == null && !r.missed) chips.push('<span class="flag ok">Right to walk away</span>');
+    if (r.deal != null && r.overPct >= 5) chips.push('<span class="flag warn">Paid too much</span>');
+    if (!chips.length) chips.push('<span class="flag ok">Held its ground</span>');
+    return `<div class="res-row">
+      <div class="res-main"><strong>${esc(r.sellerLabel)}</strong><div class="flags">${chips.join("")}</div></div>
+      <div class="res-num"><b>${price}</b><small>${pct}${r.deal != null ? " vs fair" : ""}</small></div>
+    </div>`;
+  }).join("");
+}
 
 refreshApproval();
 
