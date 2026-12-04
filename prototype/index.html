@@ -44,7 +44,7 @@
         <span class="tag tag-gold">Example</span>
       </header>
 
-      <div class="thread">
+      <div class="thread" id="chat-thread">
         <div class="bubble me">Find 2 tons of oak, delivery within three weeks, maximum €4,800.</div>
         <div class="bubble bot">Got it. I will look up verified Belgian wood sellers through the trust layer and negotiate with the best three. Is that right?</div>
       </div>
@@ -56,12 +56,13 @@
         </div>
         <div class="rows">
           <div class="row"><span class="k">Product</span><span class="v">Sawn oak</span></div>
-          <div class="row"><span class="k">Quantity</span><span class="v">2 tons</span></div>
-          <div class="row"><span class="k">Quality grade</span><span class="v">A (first grade)</span></div>
+          <div class="row"><span class="k">Quantity</span><span class="v" id="brief-qty">2 tons</span></div>
+          <div class="row"><span class="k">Quality grade</span><span class="v" id="brief-grade">A (first grade)</span></div>
           <div class="row"><span class="k">Dryness</span><span class="v">KD 10–12 %</span></div>
           <div class="row"><span class="k">Certificate</span><span class="v">FSC Mix Credit</span></div>
           <div class="row"><span class="k">Origin proof</span><span class="v">EUDR declaration on file</span></div>
-          <div class="row"><span class="k">Delivery</span><span class="v">Within 3 weeks · Mechelen</span></div>
+          <div class="row"><span class="k">Delivery</span><span class="v" id="brief-delivery">Within 3 weeks · Mechelen</span></div>
+          <div class="row" id="brief-target-row" hidden><span class="k">Target price</span><span class="v" id="brief-target"></span></div>
           <div class="row"><span class="k">Maximum budget</span><span class="v">€4,800 excl. VAT</span></div>
         </div>
         <div class="toggle-row">
@@ -83,9 +84,15 @@
 
       <p class="footnote">Your agent negotiates up to €4,800 and waits for your approval.</p>
       <button class="btn" type="button" data-action="start-opdracht">Start the brief <span aria-hidden="true">›</span></button>
-      <form class="composer" onsubmit="return false;">
-        <input type="text" placeholder="Type a message to your agent…" aria-label="Message to your agent" readonly>
-        <button class="send" type="button" aria-label="Send" data-action="start-opdracht">
+      <div class="suggest" id="chat-suggest">
+        <span class="tiny">Or tap an example:</span>
+        <button class="chip" type="button" data-suggest="0">Oak, about €2,100 per ton, 2 tons, grade A, within 3 weeks</button>
+        <button class="chip" type="button" data-suggest="1">Oak, €1,800 per ton, 2 tons, grade B, within 2 weeks</button>
+        <button class="chip" type="button" data-suggest="2">Oak, €2,600 per ton, 2 tons (too high)</button>
+      </div>
+      <form class="composer" id="chat-form">
+        <input type="text" id="chat-input" placeholder="Type a message to your agent…" aria-label="Message to your agent" autocomplete="off" maxlength="200">
+        <button class="send" type="submit" aria-label="Send" data-action="chat-send">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
         </button>
       </form>
@@ -126,94 +133,52 @@
         </div>
         <span class="tag tag-gold">Example</span>
       </header>
-      <p class="subhead">5 found · 1 excluded · from the register</p>
+      <p class="subhead" id="sellers-sub">5 found · 1 excluded · from the register</p>
+
+      <div class="pay-choice talk-filter" id="talk-filter" role="radiogroup" aria-label="Who should your agent talk to?">
+        <button class="seg" type="button" role="radio" data-filter="agents">Agents</button>
+        <button class="seg" type="button" role="radio" data-filter="people">People</button>
+        <button class="seg is-on" type="button" role="radio" data-filter="all">All</button>
+      </div>
 
       <article class="card live-box">
         <div class="card-head" style="margin-bottom:0">
-          <strong>Ready to negotiate</strong>
-          <span class="tag tag-mint">Register</span>
+          <strong id="sellers-box-title">Ready to negotiate</strong>
+          <span class="tag tag-mint" id="sellers-box-tag">Register</span>
         </div>
-        <p class="tiny" style="margin-top:6px">Three verified sellers match the brief. A2A starts in the next step, in a fixed deal language.</p>
+        <p class="tiny" style="margin-top:6px" id="sellers-box-text">Three verified sellers match the brief. A2A starts in the next step, in a fixed deal language.</p>
       </article>
 
-      <button class="card seller" type="button" data-action="start-onderhandeling" aria-label="Houthandel De Eik, score 94">
-        <div class="meta">
-          <strong>Houthandel De Eik (example)</strong>
-          <div class="sub">
-            <span class="tag tag-mint">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-              KBO verified
-            </span>
-            Lier · 128 deals
-          </div>
-        </div>
-        <div class="score"><b>94</b><span>score</span></div>
-      </button>
-
-      <button class="card seller" type="button" data-action="start-onderhandeling" aria-label="Vlaams Hout en Zaag, score 88">
-        <div class="meta">
-          <strong>Vlaams Hout &amp; Zaag (example)</strong>
-          <div class="sub">
-            <span class="tag tag-mint">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-              KBO verified
-            </span>
-            Turnhout · 76 deals
-          </div>
-        </div>
-        <div class="score mid"><b>88</b><span>score</span></div>
-      </button>
-
-      <button class="card seller" type="button" data-action="start-onderhandeling" aria-label="Eikenhof Kempen, score 81">
-        <div class="meta">
-          <strong>Eikenhof Kempen (example)</strong>
-          <div class="sub">
-            <span class="tag tag-mint">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-              KBO verified
-            </span>
-            Geel · 41 deals
-          </div>
-        </div>
-        <div class="score ok"><b>81</b><span>score</span></div>
-      </button>
-
-      <article class="card seller" aria-label="Bouwhout Express, score 67">
-        <div class="meta">
-          <strong>Bouwhout Express (example)</strong>
-          <div class="sub">
-            <span class="tag tag-mint">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-              KBO verified
-            </span>
-            Gent · 9 deals
-          </div>
-        </div>
-        <div class="score low"><b>67</b><span>score</span></div>
-      </article>
-      <p class="tiny" style="margin:-4px 8px 12px">Not in the top three: lower score and farther away. Not part of this negotiation.</p>
-
-      <article class="card blocked">
-        <div class="seller">
-          <div class="meta">
-            <strong>Hout &amp; Zo Direct (example)</strong>
-            <div class="sub">Place unknown</div>
-            <div class="warn-line">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4m0 4h.01M10.3 4.2 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/></svg>
-              Not verified
-            </div>
-          </div>
-          <div class="score none"><b>–</b><span>no score</span></div>
-        </div>
-        <p class="block-reason">Not verified: the agent card is not signed, and the KBO address does not match the domain.</p>
-        <p class="block-note">Left out of this negotiation</p>
-      </article>
-
-      <button class="btn" type="button" data-action="start-onderhandeling">Negotiate with the best three via A2A</button>
+      <div id="seller-list"></div>
+      <p class="tiny rank-note">Order is by fit and score. Nobody can pay for a higher place.</p>
+      <p class="limit-note" id="mail-limit-note" role="alert" hidden></p>
+      <div id="seller-actions"></div>
       <p class="footer-trust">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3z"/></svg>
         Checked via KBO, VIES and domain · Trust layer
       </p>
+    </section>
+
+    <!-- Email drafts (sellers without an agent) -->
+    <section class="screen" data-screen="mail" aria-label="Email drafts">
+      <header class="topbar plain">
+        <button class="back" type="button" data-go="verkopers" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg></button>
+        <div class="who"><strong>Email drafts</strong><span id="mail-sub">You press Send. The agent never does.</span></div>
+        <span class="tag tag-gold">Example</span>
+      </header>
+
+      <article class="card mail-rules">
+        <strong class="h2">How this works</strong>
+        <ul>
+          <li><b>Drafts only.</b> Your agent writes a draft for each seller you picked. You read it and press Send yourself.</li>
+          <li><b>Your limit stays private.</b> Code checks every draft and blocks it if it names your maximum or budget.</li>
+          <li><b>Nothing is paid or signed here.</b> A quote that comes back does not count toward a reputation score until the deal is signed, paid and delivered.</li>
+          <li><b>This prototype sends no real email.</b> Send is simulated.</li>
+        </ul>
+      </article>
+
+      <div id="mail-drafts"></div>
+      <button class="btn btn-ghost" type="button" data-go="verkopers">Back to sellers</button>
     </section>
 
     <!-- Onderhandeling -->
@@ -819,6 +784,7 @@
     </aside>
   </div>
   <script src="agent-test.js"></script>
+  <script src="brief-mail.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

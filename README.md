@@ -262,6 +262,8 @@ npm run prototype
 
 Dat start een eenvoudige Node-server op [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Alle bedrijven en KBO-nummers zijn fictief en als **Example** gemarkeerd. De scores 95/100 (regelgebaseerde koper, 0 lekken, 0 injecties) en 47/100 (naïeve koper, 10 lekken, 10 injecties) komen uit de echte arena-run in [`voorbeeld/scorebord.txt`](voorbeeld/scorebord.txt).
 
+**Vraag per chat: agents of mensen.** In de chat typ je (of tik je een voorbeeld) wat je zoekt; de agent bevestigt de brief. Verkopers met een agent krijgen een A2A-offerte. Verkopers zonder agent (filter *People*) kies je zelf, **maximaal drie**, standaard geen. Per gekozen verkoper maakt de agent een **e-mailconcept** dat jij zelf verstuurt (gesimuleerd: er gaat geen echte mail weg). Het maximum (€4.800) staat nooit in een mail: `prototype/brief-mail.js` scant elk concept bij het bouwen, bij elke wijziging en bij Send, en blokkeert als het erin staat. Deals via mail tellen pas mee voor de reputatie als ze getekend, betaald en geleverd zijn.
+
 ## Licentie
 
 MIT. Alleen bedoeld als lesmateriaal, niet als product of betaalinfrastructuur.
