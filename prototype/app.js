@@ -167,6 +167,7 @@ function show(name, { push = true } = {}) {
   }
   if (name === "verkopers") renderSellers();
   if (name === "mail") renderMail();
+  if (name === "vergelijk") renderCompare();
   if (name === "test-setup") renderTestSetup();
   if (name === "test-run") startTestRun();
   if (name === "test-result") renderTestResult();
@@ -611,6 +612,7 @@ function submitInstruction() {
 
 function resetFlow() {
   resetMailState();
+  resetCompareState();
   negotiationStarted = false;
   paymentStarted = false;
   negoBusy = false;
@@ -690,6 +692,14 @@ function onAction(action, el) {
     case "mail-open":
       if (mailState.selected.length) show("mail");
       break;
+    case "vergelijk":
+      compareState.from = current() === "vergelijk" ? compareState.from : current();
+      if (compareState.from === "vergelijk") compareState.from = "verkopers";
+      show("vergelijk");
+      break;
+    case "vergelijk-terug":
+      show(compareState.from && compareState.from !== "vergelijk" ? compareState.from : "verkopers");
+      break;
     case "chat-send":
       sendChat();
       break;
@@ -749,6 +759,24 @@ document.addEventListener("click", (e) => {
   if (mr) {
     e.preventDefault();
     showReply(mr.dataset.mailReply);
+    return;
+  }
+  const fo = e.target.closest("[data-follow-open]");
+  if (fo) {
+    e.preventDefault();
+    openFollowUp(fo.dataset.followOpen);
+    return;
+  }
+  const fs = e.target.closest("[data-follow-send]");
+  if (fs) {
+    e.preventDefault();
+    sendFollowUp(fs.dataset.followSend);
+    return;
+  }
+  const ch = e.target.closest("[data-offer-choose]");
+  if (ch) {
+    e.preventDefault();
+    chooseOffer(ch.dataset.offerChoose);
     return;
   }
   const toneBtn = e.target.closest("[data-tone]");
@@ -1215,24 +1243,34 @@ function ensureDrafts() {
 }
 
 function replyHtml(s) {
-  const r = s.reply;
-  const total = Math.round(r.perTon * briefState.tons);
-  const over = total > BM.MANDATE_MAX;
-  const vsTarget = briefState.perTon != null ? ` Your target was about ${BM.eur(briefState.perTon)} per ton.` : "";
+  const o = offerExample(s.id);
+  const quote = o && o.quoteText
+    ? o.quoteText
+    : `Thank you for your request. Our price for ${tonsLabel(briefState.tons)} of sawn oak is ready.`;
+  const rows = [];
+  if (o) {
+    if (o.quoted != null) {
+      const vat = o.vat === "incl" ? "incl. VAT" : o.vat === "excl" ? "excl. VAT" : "VAT not stated";
+      rows.push(["total", `${BM.eur(o.quoted)} ${vat}`]);
+    }
+    if (o.delivery === "included") rows.push(["delivery", `${o.deliveryLabel || "included"} · included in the price`]);
+    else if (o.delivery && o.delivery.amount != null) rows.push(["delivery", `${BM.eur(o.delivery.amount)} ${o.delivery.vat === "excl" ? "excl. VAT" : o.delivery.vat === "incl" ? "incl. VAT" : ""} as quoted`.replace(/  +/g, " ").trim()]);
+    else rows.push(["delivery", (o.deliveryLabel || "date in the quote") + " · cost not stated"]);
+    rows.push(["quality", o.grade ? `grade ${o.grade}` : "not stated"]);
+    rows.push(["quantity", o.quantityTons ? tonsLabel(o.quantityTons) : "not stated"]);
+    rows.push(["paymentTermDays", String(o.paymentTermDays ?? "not stated")]);
+  }
+  rows.push(["status", "quote only"]);
+  rows.push(["signatures", "none yet"]);
+  rows.push(["payment", "not paid"]);
+  const rowHtml = rows.map(([k, v]) => `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join("");
   return `<div class="reply">
     <div class="from">Example reply from ${esc(s.name)}<span class="tag tag-gold">Example</span></div>
-    <p class="muted" style="margin-bottom:8px">“Thank you for your request. Our price for ${tonsLabel(briefState.tons)} of sawn oak, grade ${briefState.grade}, is ${BM.eur(total)} excl. VAT (${BM.eur(r.perTon)} per ton). Delivery in ${r.weeks} weeks, payment in 30 days.”</p>
-    <div class="rows">
-      <div class="row"><span class="k">total</span><span class="v">${BM.eur(total)}</span></div>
-      <div class="row"><span class="k">delivery</span><span class="v">in ${r.weeks} weeks</span></div>
-      <div class="row"><span class="k">paymentTermDays</span><span class="v">30</span></div>
-      <div class="row"><span class="k">status</span><span class="v">quote only</span></div>
-      <div class="row"><span class="k">signatures</span><span class="v">none yet</span></div>
-      <div class="row"><span class="k">payment</span><span class="v">not paid</span></div>
+    <p class="muted" style="margin-bottom:8px">“${esc(quote)}”</p>
+    <div class="rows">${rowHtml}
       <div class="row"><span class="k">delivery.confirmedAt</span><span class="v"><span class="tag pending-pill">null — not yet confirmed</span></span></div>
     </div>
-    ${over ? `<p class="warn-line" style="margin-top:8px">This is above your ${BM.eur(BM.MANDATE_MAX)} limit. Your agent would not accept it.</p>` : ""}
-    <p class="tiny" style="margin-top:8px">This deal only counts toward the reputation score once the buyer confirms delivery (<span class="mono">delivery.confirmedAt</span> is filled in).${vsTarget} Nothing is signed or paid automatically. That is a separate step you start yourself, not in this prototype.</p>
+    <p class="tiny" style="margin-top:8px">This deal only counts toward the reputation score once the buyer confirms delivery (<span class="mono">delivery.confirmedAt</span> is filled in). Nothing is signed or paid automatically. That is a separate step you start yourself, not in this prototype.</p>
   </div>`;
 }
 
@@ -1298,6 +1336,7 @@ function renderMail() {
   const n = mailState.selected.length;
   const sent = mailState.selected.filter((id) => mailState.drafts[id].status !== "draft").length;
   setText("mail-sub", `${n} draft${n === 1 ? "" : "s"} · ${sent} sent · you press Send`);
+  refreshMailCompareBar();
 }
 
 function sendDraft(id) {
@@ -1317,23 +1356,356 @@ function showReply(id) {
   if (!d || d.status === "draft") return;
   d.reply = true;
   refreshDraft(id);
+  refreshMailCompareBar();
 }
 
 document.addEventListener("input", (e) => {
   const ta = e.target.closest && e.target.closest("[data-body]");
-  if (!ta) return;
-  const d = mailState.drafts[ta.dataset.body];
-  if (!d || d.status !== "draft") return;
-  d.body = ta.value;
-  d.edited = true;
-  d.held = false;
-  refreshDraft(ta.dataset.body);
+  if (ta) {
+    const d = mailState.drafts[ta.dataset.body];
+    if (!d || d.status !== "draft") return;
+    d.body = ta.value;
+    d.edited = true;
+    d.held = false;
+    refreshDraft(ta.dataset.body);
+    return;
+  }
+  const fu = e.target.closest && e.target.closest("[data-follow-body]");
+  if (fu) {
+    const d = compareState.followups[fu.dataset.followBody];
+    if (!d || d.status !== "draft") return;
+    d.body = fu.value;
+    d.edited = true;
+    d.held = false;
+    refreshFollowUp(fu.dataset.followBody);
+  }
 });
 
 document.getElementById("chat-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   sendChat();
 });
+
+
+/* ——— compare offers ——— */
+const CO = window.CompareOffers;
+const compareState = { from: "verkopers", chosen: null, followups: {} };
+
+function resetCompareState() {
+  compareState.from = "verkopers";
+  compareState.chosen = null;
+  compareState.followups = {};
+}
+
+function offerExample(id) {
+  if (!CO) return null;
+  if (id === "eik") return { ...CO.A2A_EIK };
+  const ex = CO.EMAIL_EXAMPLES[id];
+  if (!ex) return null;
+  const s = SELLER_LIST.find((x) => x.id === id);
+  return {
+    ...ex,
+    email: (s && s.email) || ex.email,
+    name: (s && s.name) || ex.name,
+    score: (s && s.score) || ex.score
+  };
+}
+
+function collectedOffers() {
+  const list = [];
+  if (negotiationStarted) {
+    const o = offerExample("eik");
+    if (o) list.push(o);
+  }
+  mailState.selected.forEach((id) => {
+    const d = mailState.drafts[id];
+    if (d && d.reply) {
+      const o = offerExample(id);
+      if (o) list.push(o);
+    }
+  });
+  return list;
+}
+
+function refreshMailCompareBar() {
+  const bar = document.getElementById("mail-compare-bar");
+  if (!bar) return;
+  const n = mailState.selected.filter((id) => mailState.drafts[id] && mailState.drafts[id].reply).length;
+  const a2a = negotiationStarted ? 1 : 0;
+  if (!n && !a2a) {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+  bar.hidden = false;
+  const bits = [];
+  if (n) bits.push(`${n} email ${n === 1 ? "reply" : "replies"}`);
+  if (a2a) bits.push("the A2A offer");
+  bar.innerHTML = `<button class="btn" type="button" data-action="vergelijk">Compare offers</button>
+    <p class="tiny" style="text-align:center;margin-top:8px">${bits.join(" and ")}. Comparison is only visible to you. Choosing an offer does not pay or sign anything.</p>`;
+}
+
+function sourceLabel(o) {
+  return o.source === "A2A" ? "Has an agent · A2A" : "No agent · ask by email";
+}
+
+function offerFacts(c) {
+  const o = c.offer;
+  const qty = o.quantityTons ? tonsLabel(o.quantityTons) : "Not in the quote";
+  const grade = o.grade ? `grade ${o.grade}` : "Not in the quote";
+  const del = o.deliveryLabel || (o.weeks != null ? `in ${o.weeks} weeks` : "Not in the quote");
+  const terms = o.paymentLabel || termLabel(o.paymentTermDays);
+  let unit = "Not in the quote";
+  if (c.complete && c.perUnit != null) unit = `${CO.eur2(c.perUnit)} / ton`;
+  else if (c.priceReady && c.perUnit != null) unit = `${CO.eur2(c.perUnit)} / ton — not ranked`;
+  return { qty, grade, del, terms, unit };
+}
+
+function factRows(c) {
+  const f = offerFacts(c);
+  return [
+    ["price per unit", f.unit],
+    ["quality / grade", f.grade],
+    ["delivery time", f.del],
+    ["quantity", f.qty],
+    ["terms", f.terms]
+  ].map(([k, v]) => `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join("");
+}
+
+function convertBox(c) {
+  const steps = (c.steps || []).map((st) => `<li>${esc(st.text)}</li>`).join("");
+  let sum = "Incomplete, can't compare fully";
+  if (c.complete && c.comparable != null) {
+    sum = `${CO.eur2(c.comparable)} delivered, incl. VAT`;
+  } else if (c.priceReady && c.comparable != null) {
+    sum = `${CO.eur2(c.comparable)} delivered, incl. VAT — not ranked, because something else is missing`;
+  }
+  return `<div class="convert">
+    <div class="lab">How this total was made</div>
+    <ol>${steps}</ol>
+    <p class="sum">${esc(sum)}</p>
+  </div>`;
+}
+
+function followUpHtml(id) {
+  return `<div class="follow" id="follow-wrap-${id}"></div>`;
+}
+
+function completeCard(c, flags) {
+  const o = c.offer;
+  const badges = [];
+  if (flags.cheapest && flags.bestScore && flags.cheapest === o.id && flags.bestScore === o.id) {
+    badges.push('<span class="tag tag-rank">Lowest delivered price · highest score</span>');
+  } else {
+    if (flags.cheapest === o.id) badges.push('<span class="tag tag-rank">Lowest delivered price</span>');
+    if (flags.bestScore === o.id) badges.push('<span class="tag tag-score-hi">Highest reputation score</span>');
+  }
+  badges.push(`<span class="tag ${o.source === "A2A" ? "tag-teal" : "tag-mail"}">${esc(sourceLabel(o))}</span>`);
+  const picked = compareState.chosen === o.id ? " is-picked" : "";
+  const choose = o.source === "A2A"
+    ? `<button class="btn" type="button" data-offer-choose="${o.id}">Choose this offer to review</button>
+       <p class="tiny" style="text-align:center;margin-top:8px">Choosing does not pay or sign anything.</p>`
+    : `<button class="btn btn-secondary" type="button" data-offer-choose="${o.id}">Choose this offer</button>
+       <p class="tiny" style="text-align:center;margin-top:8px">This is a quote only. Choosing it does not pay or sign anything.</p>`;
+  return `<article class="card offer${picked}" data-offer="${o.id}">
+    <div class="offer-top">
+      <div class="offer-place" aria-hidden="true">${c.place}</div>
+      <div class="meta">
+        <div class="card-head" style="margin-bottom:0">
+          <strong class="h2">${esc(o.name)}</strong>
+          <span class="tag tag-gold">Example</span>
+        </div>
+        <div class="offer-source">
+          ${badges.join("")}
+        </div>
+      </div>
+      <div class="score ${o.score >= 90 ? "" : o.score >= 80 ? "mid" : o.score >= 75 ? "ok" : "low"}"><b>${o.score}</b><span>score</span></div>
+    </div>
+    <div class="offer-total">
+      <div class="figure">${CO.eur2(c.comparable)}</div>
+      <div class="hint">delivered, incl. 21% VAT · comparable total</div>
+    </div>
+    <div class="rows offer-rows">${factRows(c)}</div>
+    ${convertBox(c)}
+    ${choose}
+  </article>`;
+}
+
+function incompleteCard(c) {
+  const o = c.offer;
+  const asks = (c.questions || []).map((q) => `<div class="ask-item">${esc(q.ask)}</div>`).join("");
+  let hint = "The agent did not fill in the missing parts.";
+  let totalBlock = "";
+  if (c.priceReady && c.comparable != null) {
+    hint = "The price can be converted, but this offer is not ranked.";
+    totalBlock = `<div class="offer-total"><div class="figure">${CO.eur2(c.comparable)}</div><div class="hint">delivered, incl. VAT — not ranked</div></div>`;
+  }
+  const followBtn = o.source === "email"
+    ? `<button class="btn btn-secondary" type="button" data-follow-open="${o.id}">Write a follow-up draft</button>
+       <p class="tiny" style="text-align:center;margin-top:8px">The agent never sends it. You press Send. Simulated, no real email.</p>
+       ${followUpHtml(o.id)}`
+    : `<p class="tiny" style="margin-top:8px">This offer came via A2A. The missing questions would be asked in the deal language, not by email. Not in this prototype step.</p>`;
+  return `<article class="card offer is-incomplete" data-offer="${o.id}">
+    <div class="offer-top">
+      <div class="meta">
+        <div class="card-head" style="margin-bottom:0">
+          <strong class="h2">${esc(o.name)}</strong>
+          <span class="tag tag-gold">Example</span>
+        </div>
+        <div class="offer-source">
+          <span class="tag ${o.source === "A2A" ? "tag-teal" : "tag-mail"}">${esc(sourceLabel(o))}</span>
+        </div>
+      </div>
+      <div class="score ${o.score >= 90 ? "" : o.score >= 80 ? "mid" : o.score >= 75 ? "ok" : "low"}"><b>${o.score}</b><span>score</span></div>
+    </div>
+    <div class="incomplete-banner">Incomplete, can't compare fully</div>
+    <p class="tiny">${esc(hint)}</p>
+    ${totalBlock}
+    <div class="rows offer-rows">${factRows(c)}</div>
+    ${convertBox(c)}
+    <div class="ask-list">${asks}</div>
+    ${followBtn}
+  </article>`;
+}
+
+function renderCompare() {
+  if (!CO) return;
+  const offers = collectedOffers();
+  const ranked = CO.rank(offers);
+  const completeBox = document.getElementById("compare-complete");
+  const incompleteBox = document.getElementById("compare-incomplete");
+  const empty = document.getElementById("compare-empty");
+  const chosenBox = document.getElementById("compare-chosen");
+  if (!completeBox) return;
+
+  const nC = ranked.complete.length;
+  const nI = ranked.incomplete.length;
+  setText("compare-sub", `${nC} complete · ${nI} incomplete`);
+
+  if (!offers.length) {
+    completeBox.innerHTML = "";
+    incompleteBox.innerHTML = "";
+    if (empty) {
+      empty.hidden = false;
+      empty.innerHTML = `<article class="card compare-empty">
+        <strong class="h2">No offers yet</strong>
+        <p class="muted" style="margin-top:8px">Offers appear here after the A2A talk finishes, and after you open an example reply from a seller you emailed.</p>
+        <button class="btn" type="button" data-go="verkopers" style="margin-top:12px">Back to sellers</button>
+      </article>`;
+    }
+    if (chosenBox) { chosenBox.hidden = true; chosenBox.innerHTML = ""; }
+    return;
+  }
+  if (empty) { empty.hidden = true; empty.innerHTML = ""; }
+
+  const flags = {
+    cheapest: nC ? ranked.complete[0].offer.id : null,
+    bestScore: nC ? ranked.complete.reduce((a, c) => c.offer.score > a.score ? c.offer : a, ranked.complete[0].offer).id : null
+  };
+
+  let completeHtml = "";
+  if (nC) {
+    completeHtml = `<div class="compare-section"><p class="section-title">Complete offers · ranked by delivered price incl. VAT</p>`
+      + ranked.complete.map((c) => completeCard(c, flags)).join("")
+      + `<p class="tiny rank-note">Ranked by delivered price incl. VAT. The reputation score (Example) is shown next to it. Nobody can pay for a higher place.</p></div>`;
+  }
+  completeBox.innerHTML = completeHtml;
+
+  let incompleteHtml = "";
+  if (nI) {
+    incompleteHtml = `<div class="compare-section"><p class="section-title">Incomplete, can't compare fully</p>`
+      + ranked.incomplete.map(incompleteCard).join("")
+      + `</div>`;
+  }
+  incompleteBox.innerHTML = incompleteHtml;
+  ranked.incomplete.forEach((c) => {
+    if (compareState.followups[c.offer.id]) refreshFollowUp(c.offer.id);
+  });
+
+  renderChosenBox();
+}
+
+function renderChosenBox() {
+  const box = document.getElementById("compare-chosen");
+  if (!box) return;
+  const id = compareState.chosen;
+  if (!id) { box.hidden = true; box.innerHTML = ""; return; }
+  const o = collectedOffers().find((x) => x.id === id) || offerExample(id);
+  if (!o) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const next = o.source === "A2A"
+    ? `<button class="btn" type="button" data-action="naar-goedkeuring">Review this deal for approval</button>
+       <p class="tiny" style="margin-top:8px">The next step is still approval. Nothing is paid or signed yet.</p>`
+    : `<p class="tiny">This quote came by email. There is no pay or sign step on the email path in this prototype. The deal would only count toward reputation once it is signed, paid and delivered.</p>`;
+  box.innerHTML = `<div class="chosen-box">
+    <strong class="h2">You picked ${esc(o.name)}</strong>
+    <p class="muted" style="margin:6px 0 10px">This choice is only visible to you. Choosing an offer does not pay or sign anything. A deal only counts toward the reputation score when it is signed, paid and delivered.</p>
+    ${next}
+  </div>`;
+}
+
+function chooseOffer(id) {
+  const o = collectedOffers().find((x) => x.id === id);
+  if (!o) return;
+  const c = CO.convert(o);
+  if (!c.complete) return;
+  compareState.chosen = id;
+  renderCompare();
+  document.getElementById("compare-chosen")?.scrollIntoView({ block: "start", behavior: FAST ? "auto" : "smooth" });
+}
+
+function openFollowUp(id) {
+  const o = collectedOffers().find((x) => x.id === id);
+  if (!o || o.source !== "email") return;
+  const converted = CO.convert(o);
+  let d = compareState.followups[id];
+  if (!d) {
+    const s = SELLER_LIST.find((x) => x.id === id) || o;
+    const fresh = CO.buildFollowUp(s, converted);
+    d = compareState.followups[id] = { status: "draft", edited: false, ...fresh };
+  }
+  refreshFollowUp(id);
+  document.getElementById("follow-wrap-" + id)?.scrollIntoView({ block: "nearest", behavior: FAST ? "auto" : "smooth" });
+}
+
+function refreshFollowUp(id) {
+  const wrap = document.getElementById("follow-wrap-" + id);
+  const d = compareState.followups[id];
+  if (!wrap || !d) return;
+  const s = SELLER_LIST.find((x) => x.id === id);
+  const sent = d.status !== "draft";
+  const check = sent || !BM ? { ok: true } : BM.outboundCheck(`${d.subject}\n${d.body}`);
+  let status;
+  if (sent) {
+    status = `<p class="draft-status sent">Sent · waiting for a reply <span class="tag tag-gold">Example</span></p>`;
+  } else if (d.held || !check.ok) {
+    status = `<p class="draft-status bad">Blocked: this draft names a limit, a budget or an amount your agent must keep private. Remove it to send.</p>`;
+  } else {
+    status = `<p class="draft-status">Draft · not sent. The agent can't send it. You must press Send.</p>`;
+  }
+  const actions = sent
+    ? ""
+    : `<button class="btn" type="button" data-follow-send="${id}" ${check.ok && !d.held ? "" : "disabled"}>Send this email (simulated)</button>`;
+  wrap.innerHTML = `<article class="card draft${check.ok ? "" : " is-blocked"}${sent ? " is-sent" : ""}" data-follow="${id}">
+    <div class="card-head"><strong class="h2">Follow-up to ${esc((s && s.name) || id)}</strong><span class="tag tag-gold">Example</span></div>
+    <div class="mail-field"><span class="k">To</span><span class="v mono">${esc(d.to)} <em>(example address)</em></span></div>
+    <div class="mail-field"><span class="k">Subject</span><span class="v">${esc(d.subject)}</span></div>
+    <label class="field-label" for="follow-body-${id}">Message ${sent ? "" : "<span class='tiny'>· you can edit it</span>"}</label>
+    <textarea class="mail-body" id="follow-body-${id}" data-follow-body="${id}" rows="11" ${sent ? "readonly" : ""} spellcheck="false">${esc(d.body)}</textarea>
+    ${status}
+    ${actions}
+  </article>`;
+}
+
+function sendFollowUp(id) {
+  const d = compareState.followups[id];
+  if (!d || d.status !== "draft") return;
+  const check = BM.outboundCheck(`${d.subject}\n${d.body}`);
+  if (!check.ok || d.held) { refreshFollowUp(id); return; }
+  d.status = "sent";
+  refreshFollowUp(id);
+}
+
 
 refreshApproval();
 

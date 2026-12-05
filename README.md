@@ -264,6 +264,8 @@ Dat start een eenvoudige Node-server op [http://127.0.0.1:4173/](http://127.0.0.
 
 **Vraag per chat: agents of mensen.** In de chat typ je (of tik je een voorbeeld) wat je zoekt; de agent bevestigt de brief. Verkopers met een agent krijgen een A2A-offerte. Verkopers zonder agent (filter *People*) kies je zelf, **maximaal drie**, standaard geen. Per gekozen verkoper maakt de agent een **e-mailconcept** dat jij zelf verstuurt (gesimuleerd: er gaat geen echte mail weg). Het maximum (€4.800) staat nooit in een mail: `prototype/brief-mail.js` scant elk concept bij het bouwen, bij elke wijziging en bij Send, en blokkeert als het erin staat. Deals via mail tellen pas mee voor de reputatie als ze getekend, betaald en geleverd zijn.
 
+**Vergelijk offertes.** Als er offertes terugkomen (via A2A en via voorbeeld-mails), zet de agent ze naast elkaar: prijs per eenheid, kwaliteit/graad, levertijd, hoeveelheid, voorwaarden. Elke volledige offerte wordt omgerekend naar één vergelijkbare totaalprijs: geleverd en incl. 21% btw. Ontbreekt er iets (leveringskost, btw-grondslag, graad, leverdatum), dan vult de agent dat niet in; de offerte krijgt het label *Incomplete, can't compare fully* en wordt niet als goedkoopste gerangschikt. Rangschikking is op die totaalprijs, met de reputatiescore (Example) ernaast. De vergelijking is alleen voor de koper zichtbaar. Een offerte kiezen betaalt of ondertekent niets.
+
 ## Licentie
 
 MIT. Alleen bedoeld als lesmateriaal, niet als product of betaalinfrastructuur.
